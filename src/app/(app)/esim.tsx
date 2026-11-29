@@ -33,6 +33,7 @@ import {
 } from '@/components/shell/shell-screen';
 
 import {
+  esimDestinationCodes,
   getCustomerEsims,
   type CustomerEsim,
 } from '@/lib/customer/customer-esims';
@@ -136,8 +137,10 @@ function DetailRow({
 
 function EsimCard({
   esim,
+  onOpenGuide,
 }: {
   esim: CustomerEsim;
+  onOpenGuide?: () => void;
 }) {
   const [setup, setSetup] = useState<'qr' | 'manual' | null>(null);
   const [, address, code] = esim.lpaString?.split('$') ?? [];
@@ -263,6 +266,10 @@ function EsimCard({
             }
           />
         </View>
+
+        {onOpenGuide ? (
+          <Button label="Explore this eSIM’s destinations" variant="secondary" onPress={onOpenGuide} />
+        ) : null}
 
         {esim.qrSvg ? (
           <Button label={setup === 'qr' ? 'Hide QR code' : 'Show QR code'}
@@ -563,9 +570,11 @@ export default function EsimScreen() {
                 key={
                   esim.id
                 }
-                esim={
-                  esim
-                }
+                esim={esim}
+                onOpenGuide={esimDestinationCodes(esim).length ? () => router.push({
+                  pathname: '/destination-guide',
+                  params: { esimId: esim.id },
+                }) : undefined}
               />
             ),
           )}

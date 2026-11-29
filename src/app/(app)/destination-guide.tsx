@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { ActivityIndicator, Modal, Platform, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
@@ -8,7 +8,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { ShellScreen } from '@/components/shell/shell-screen';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { getCustomerEsims } from '@/lib/customer/customer-esims';
+import { esimDestinationCodes, getCustomerEsims } from '@/lib/customer/customer-esims';
 import { Colors, Radius, Spacing, Typography } from '@/theme/tokens';
 
 const guideUrl = 'https://portal.voltemobile.com/customer/destination-guide';
@@ -23,6 +23,8 @@ function countryName(code: string) {
 
 export default function DestinationGuide() {
   const router = useRouter();
+  const { esimId } = useLocalSearchParams<{ esimId?: string }>();
+  const [planName, setPlanName] = useState<string | null>(null);
   const [countries, setCountries] = useState<string[]>([]);
   const [selected, setSelected] = useState<string>();
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -42,10 +44,10 @@ export default function DestinationGuide() {
     setMapError(false);
     void getCustomerEsims().then((esims) => {
       if (!current) return;
-      const codes = esims.flatMap((esim) => esim.countryCodes)
-        .map((code) => code.toUpperCase())
-        .filter((code) => /^[A-Z]{2}$/.test(code));
-      const available = [...new Set(codes)];
+      const matchingPlan = esimId ? esims.find((esim) => esim.id === esimId) : undefined;
+      const plans = esimId ? (matchingPlan ? [matchingPlan] : []) : esims;
+      const available = [...new Set(plans.flatMap(esimDestinationCodes))];
+      setPlanName(matchingPlan?.planName ?? null);
       setCountries(available);
       setSelected((previous) => previous && available.includes(previous)
         ? previous
@@ -55,7 +57,7 @@ export default function DestinationGuide() {
       if (current) setState('error');
     });
     return () => { current = false; };
-  }, [retry]));
+  }, [esimId, retry]));
 
   async function openGuide() {
     setMapError(false);
@@ -74,7 +76,7 @@ export default function DestinationGuide() {
     <ShellScreen header={
       <View style={styles.hero}>
         <Text accessibilityRole="header" style={styles.title}>Destination Guide</Text>
-        <Text style={styles.subtitle}>Explore the countries covered by your eSIMs.</Text>
+        <Text style={styles.subtitle}>{state === 'ready' && planName ? planName : 'Explore the countries covered by your eSIMs.'}</Text>
       </View>
     }>
       {state === 'loading' && <ActivityIndicator accessibilityLabel="Loading eSIM destinations" />}
@@ -89,7 +91,7 @@ export default function DestinationGuide() {
       {state === 'ready' && countries.length === 0 && (
         <Card>
           <View style={styles.section}>
-            <Text style={styles.body}>There are no country details available for your eSIMs yet.</Text>
+            <Text style={styles.body}>{esimId ? 'This eSIM has no available destination details.' : 'There are no country details available for your eSIMs yet.'}</Text>
             <Button label="Open Global eSIM" variant="secondary" onPress={() => router.navigate('/esim')} />
           </View>
         </Card>
@@ -106,7 +108,7 @@ export default function DestinationGuide() {
           </View>
         </Card>
       )}
-      {state === 'ready' && (selected || countries.length === 0) && (
+      {state === 'ready' && (selected || (!esimId && countries.length === 0)) && (
         <Card>
           <View style={styles.section}>
             <Text accessibilityRole="header" style={styles.heading}>

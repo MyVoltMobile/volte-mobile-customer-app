@@ -223,3 +223,8 @@ export async function getCustomerEsims() {
         esim !== null,
     );
 }
+
+export function esimDestinationCodes(esim: CustomerEsim) {
+  return [...new Set(esim.countryCodes.map((code) => code.toUpperCase())
+    .filter((code) => /^[A-Z]{2}$/.test(code)))];
+}

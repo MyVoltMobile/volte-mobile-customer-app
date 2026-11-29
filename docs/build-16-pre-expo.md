@@ -16,6 +16,7 @@ Android 1.0.8 (16), package `com.voltemobile.app`, based on Play test Build 15 c
 | 10 | Live Kingston attractions search returned 12 place cards and map pins. Selecting the Bob Marley Museum card zoomed the map. The current Build 16 branch passed TypeScript and Expo Android export. |
 | 11 | Added the web portal navigation link and guide-only embedded layout. Live browser search and map verified without sidebar. Build 16 passed TypeScript and Expo Android export again. EAS sign-in remains required for signed build. |
 | 12 | Finished the remaining screen refresh for My Devices, Order History, Notifications, and Search. Search now links to Destination Guide and Rewards & Points. TypeScript passed. |
+| 13 | Linked owned eSIM cards to their own Destination Guide coverage and verified TypeScript. Google Play TEST remains on hold while the functional upgrades are pending. |
 
 The full customer app TypeScript and Git diff checks passed in Pass 7. Android device checks remain pending.
 
