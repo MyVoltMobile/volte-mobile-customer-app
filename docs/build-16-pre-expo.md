@@ -11,6 +11,7 @@ Android 1.0.8 (16), package `com.voltemobile.app`, based on Play test Build 15 c
 | 5 | Dedicated Rewards tab and Rewards & Points landing screen, with access to Your Offers |
 | 6 | Destination Guide accessible from Global eSIM and More, with country selection from account eSIMs and links to Google Maps by category |
 | 7 | VoLTE-hosted city search, categorized place cards and map pins in an embedded app view |
+| 8 | Verified Vercel preview is Ready and the guide route responds with HTTP 200. Production returned 404, and no Maps configuration was visible in the project environment settings. |
 
 The full customer app TypeScript and Git diff checks passed in Pass 7. Android device checks remain pending.
 
