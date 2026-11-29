@@ -12,6 +12,7 @@ import {
 
 import {
   ActivityIndicator,
+  Image,
   AppState,
   Linking,
   Pressable,
@@ -320,12 +321,32 @@ export default function IptvScreen() {
     return () => subscription.remove();
   }, [load, loadRenewals]);
 
+  const activeService = state === 'ready'
+    ? services.find((service) =>
+        (service.subscriptionStatus || service.status)?.trim().toLowerCase() === 'active')
+    : undefined;
+
   return (
-    <ShellScreen
-      eyebrow="Services"
-      title="My IPTV"
-      description="Your VoLTE Mobile entertainment service."
-    >
+    <ShellScreen header={
+      <View style={styles.hero}>
+        <Image
+          source={require('../../../assets/iptv/family-tv.jpg')}
+          style={styles.heroPhoto}
+          resizeMode="cover"
+          accessible={false}
+        />
+        <View style={styles.heroContent}>
+          <Text style={styles.heroEyebrow}>Entertainment</Text>
+          <Text accessibilityRole="header" style={styles.heroTitle}>My IPTV</Text>
+          {activeService ? (
+            <View style={styles.heroPackage}>
+              <Text style={styles.heroPlan}>{activeService.serviceName}</Text>
+              <Text style={styles.heroStatus}>Active</Text>
+            </View>
+          ) : null}
+        </View>
+      </View>
+    }>
       {renewals.map((renewal) => {
         const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Jamaica',
           year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
@@ -333,7 +354,10 @@ export default function IptvScreen() {
         return (
           <Card key={renewal.subscriptionId}>
             <View style={styles.card}>
-              <Text style={styles.title}>{renewal.serviceName} renewal</Text>
+              <View style={styles.renewalHeader}>
+                <Text style={styles.renewalLabel}>Subscription renewal</Text>
+                <Text accessibilityRole="header" style={styles.title}>{renewal.serviceName}</Text>
+              </View>
               {early ? <Text style={styles.upcoming}>Upcoming · No payment due yet</Text> : null}
               <Detail label="Renewal amount" value={`J$${(renewal.amountCents / 100).toFixed(2)}`} />
               <Detail label="Next renewal" value={formatDate(renewal.renewalDate)} />
@@ -346,9 +370,9 @@ export default function IptvScreen() {
           </Card>
         );
       })}
+      {renewalError ? <Text accessibilityLiveRegion="polite" style={styles.helper}>{renewalError}</Text> : null}
       <IptvUpgrade onActivated={() => { void load(); void loadRenewals(); }} />
       <IptvChannelLineup />
-      {renewalError ? <Text accessibilityLiveRegion="polite" style={styles.helper}>{renewalError}</Text> : null}
       {state ===
       'loading' ? (
         <Card>
@@ -490,6 +514,33 @@ export default function IptvScreen() {
 
 const styles =
   StyleSheet.create({
+    hero: {
+      borderRadius: 24,
+      backgroundColor: '#17121D',
+      overflow: 'hidden',
+    },
+    heroPhoto: { width: '100%', aspectRatio: 1.85 },
+    heroContent: { padding: 20, gap: 6 },
+    heroEyebrow: {
+      color: '#F3AFD0',
+      fontSize: 12,
+      fontWeight: '700',
+      letterSpacing: 1.4,
+      textTransform: 'uppercase',
+    },
+    heroTitle: { color: '#FFFFFF', fontSize: 36, fontWeight: '800', letterSpacing: -1.4 },
+    heroPackage: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, rowGap: 6, marginTop: 6 },
+    heroPlan: { color: '#F3EEF4', fontSize: 16, fontWeight: '600', flexShrink: 1 },
+    heroStatus: {
+      color: '#B6F3D2',
+      backgroundColor: '#244138',
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+      borderRadius: 12,
+      fontWeight: '700',
+    },
+    renewalHeader: { gap: 4 },
+    renewalLabel: { color: Colors.text.secondary, fontSize: 13, fontWeight: '600' },
     upcoming: { color: '#4e465a', fontWeight: '700' },
     list: {
       gap:

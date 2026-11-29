@@ -437,7 +437,6 @@ function Hero() {
         styles.heroZone
       }
     >
-      <View pointerEvents="none" style={styles.heroBackdrop} />
       <ScrollView
         horizontal
         pagingEnabled
@@ -956,6 +955,24 @@ export default function HomeScreen() {
           false
         }
       >
+        <View style={styles.quickActions}>
+          {([
+            { label: 'Global eSIM', route: '/esim' },
+            { label: 'My IPTV', route: '/iptv' },
+            { label: 'My Devices', route: '/devices' },
+          ] as const).map(({ label, route }) => (
+            <Pressable
+              key={route}
+              accessibilityRole="button"
+              onPress={() => router.navigate(route)}
+              style={({ pressed }) => [styles.quickAction, pressed && styles.quickActionPressed]}
+            >
+              <Text style={styles.quickActionLabel}>{label}</Text>
+              <Text accessible={false} style={styles.quickActionArrow}>↗</Text>
+            </Pressable>
+          ))}
+        </View>
+
         <Hero />
 
         <View
@@ -1068,10 +1085,28 @@ const styles =
         APP_BG,
     },
 
-    heroBackdrop: {
-      position: 'absolute', top: 0, left: 0, right: 0,
-      height: 82, backgroundColor: CHARCOAL,
+    quickActions: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: 8,
+      paddingHorizontal: 16,
+      paddingVertical: 12,
     },
+    quickAction: {
+      minWidth: 88,
+      flexGrow: 1,
+      minHeight: 52,
+      justifyContent: 'center',
+      backgroundColor: SURFACE,
+      borderColor: BORDER,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderRadius: 14,
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+    },
+    quickActionPressed: { backgroundColor: '#F6E9F0' },
+    quickActionLabel: { color: INK, fontSize: 14, fontWeight: '700' },
+    quickActionArrow: { color: MAGENTA, fontSize: 15 },
 
     heroCarousel: {
       height: 272,

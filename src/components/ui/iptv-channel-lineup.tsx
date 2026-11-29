@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { iptvLineups } from '@/lib/customer/iptv-lineups';
 import { Card } from './card';
@@ -35,9 +36,12 @@ export function IptvChannelLineup() {
       </View>
       <Modal visible={plan !== null} animationType="slide" onRequestClose={() => setPlan(null)}>
         <SafeAreaView style={styles.sheet}>
-          <Text style={styles.plan}>VoLTE Mobile {plan}</Text>
-          <Text accessibilityRole="header" style={styles.heading}>Channel lineup</Text>
-          <Text style={styles.description}>{channels.length} channels</Text>
+          {plan ? <StatusBar style="dark" /> : null}
+          <View style={styles.header}>
+            <Text style={styles.plan}>VoLTE Mobile {plan}</Text>
+            <Text accessibilityRole="header" style={styles.heading}>Channel lineup</Text>
+            <Text style={styles.channelCount}>{channels.length} channels</Text>
+          </View>
           <TextInput style={styles.input} value={query} onChangeText={setQuery}
             accessibilityLabel="Search channels" placeholder="Search channels"
             placeholderTextColor="#62636D" autoCorrect={false} />
@@ -73,8 +77,10 @@ const styles = StyleSheet.create({
   content: { gap: 12 },
   title: { fontSize: 20, fontWeight: '700', color: '#15161A' },
   sheet: { flex: 1, backgroundColor: '#F3F4F7', paddingHorizontal: 20, paddingVertical: 12, gap: 12 },
-  plan: { color: '#A21861', fontSize: 14, fontWeight: '700' },
-  heading: { color: '#15161A', fontSize: 30, fontWeight: '800' },
+  header: { backgroundColor: '#17121D', borderRadius: 20, padding: 18, gap: 5 },
+  plan: { color: '#F3AFD0', fontSize: 14, fontWeight: '700' },
+  heading: { color: '#FFFFFF', fontSize: 30, fontWeight: '800', letterSpacing: -0.7 },
+  channelCount: { color: '#E3DAE8', fontSize: 14 },
   description: { color: '#585C69', fontSize: 14 },
   input: { minHeight: 48, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1,
     borderColor: '#D5D7DF', backgroundColor: '#FFFFFF', color: '#15161A' },
