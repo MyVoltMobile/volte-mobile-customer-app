@@ -216,10 +216,10 @@ export default function CustomerAppLayout() {
       />
 
       <Tabs.Screen
-        name="offers"
+        name="rewards"
         options={{
           title:
-            'Offers',
+            'Rewards',
 
           tabBarIcon: ({
             color,
@@ -252,6 +252,8 @@ export default function CustomerAppLayout() {
           ),
         }}
       />
+
+      <Tabs.Screen name="offers" options={{ href: null }} />
 
       <Tabs.Screen
         name="support"
