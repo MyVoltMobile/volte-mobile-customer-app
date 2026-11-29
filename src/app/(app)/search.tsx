@@ -38,6 +38,8 @@ type DestinationKey =
   | 'support'
   | 'orders'
   | 'offers'
+  | 'rewards'
+  | 'destination-guide'
   | 'shop';
 
 const destinations = [
@@ -47,6 +49,8 @@ const destinations = [
   ['finance', 'ACCOUNT', 'Finance', 'View active device-finance information.', 'finance payment balance credit monthly'],
   ['support', 'HELP', 'Support', 'Get help with your account and services.', 'support help problem issue contact'],
   ['orders', 'ACCOUNT', 'Order History', 'View online purchases and order activity.', 'orders purchase receipt history'],
+  ['destination-guide', 'TRAVEL', 'Destination Guide', 'Find attractions, restaurants and stays.', 'travel map city hotels'],
+  ['rewards', 'DISCOVER', 'Rewards & Points', 'Explore VoLTE Mobile rewards.', 'partner points discounts benefits'],
   ['offers', 'DISCOVER', 'Your Offers', 'View personalized VoLTE Mobile offers.', 'offer deal promotion discount'],
   ['shop', 'SHOP', 'Shop VoLTE Mobile', 'Browse devices, accessories and services.', 'shop buy product phone accessories'],
 ] as const;
@@ -102,6 +106,8 @@ export default function SearchScreen() {
       support: '/support',
       orders: '/order-history',
       offers: '/offers',
+      rewards: '/rewards',
+      'destination-guide': '/destination-guide',
     } as const;
 
     router.navigate(
@@ -111,6 +117,7 @@ export default function SearchScreen() {
 
   return (
     <ShellScreen
+      headerVariant="feature"
       eyebrow="Discover"
       title="Search"
       description="Find services, account tools and more from VoLTE Mobile."
@@ -126,6 +133,7 @@ export default function SearchScreen() {
           }
         >
           <TextInput
+            accessibilityLabel="Search VoLTE Mobile"
             autoFocus
             value={query}
             onChangeText={

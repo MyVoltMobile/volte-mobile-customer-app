@@ -274,6 +274,7 @@ export default function OrderHistoryScreen() {
 
   return (
     <ShellScreen
+      headerVariant="feature"
       eyebrow="Account"
       title="Order History"
       description="Your VoLTE Mobile online purchases."

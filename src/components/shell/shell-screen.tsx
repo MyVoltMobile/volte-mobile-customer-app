@@ -9,6 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
   Colors,
+  Radius,
   Spacing,
   Typography,
 } from '@/theme/tokens';
@@ -20,6 +21,7 @@ type ShellScreenProps = {
   header?: ReactNode;
   children?: ReactNode;
   scroll?: boolean;
+  headerVariant?: 'plain' | 'feature';
   headerAlign?: 'left' | 'center';
 };
 
@@ -30,6 +32,7 @@ export function ShellScreen({
   header,
   children,
   scroll = true,
+  headerVariant = 'plain',
   headerAlign = 'left',
 }: ShellScreenProps) {
   const content = (
@@ -37,6 +40,7 @@ export function ShellScreen({
       <View
         style={[
           styles.header,
+          headerVariant === 'feature' && styles.featureHeader,
           headerAlign === 'center' &&
             styles.headerCentered,
         ]}
@@ -47,6 +51,7 @@ export function ShellScreen({
           <Text
             style={[
               styles.eyebrow,
+              headerVariant === 'feature' && styles.featureEyebrow,
               headerAlign === 'center' &&
                 styles.textCentered,
             ]}
@@ -56,21 +61,23 @@ export function ShellScreen({
         ) : null}
 
         {title ? (
-        <Text
-          style={[
-            styles.title,
-            headerAlign === 'center' &&
-              styles.textCentered,
-          ]}
-        >
-          {title}
-        </Text>
+          <Text
+            accessibilityRole="header"
+            style={[
+              styles.title,
+              headerVariant === 'feature' && styles.featureTitle,
+              headerAlign === 'center' && styles.textCentered,
+            ]}
+          >
+            {title}
+          </Text>
         ) : null}
 
         {description ? (
           <Text
             style={[
               styles.description,
+              headerVariant === 'feature' && styles.featureDescription,
               headerAlign === 'center' &&
                 styles.textCentered,
             ]}
@@ -131,6 +138,25 @@ const styles = StyleSheet.create({
     width: '100%',
     gap: Spacing.md,
   },
+
+  featureHeader: {
+    backgroundColor: '#17121D',
+    borderRadius: Radius.xl,
+    padding: Spacing.xl,
+    gap: Spacing.xs,
+  },
+
+  featureEyebrow: { color: '#F3AFD0' },
+
+  featureTitle: {
+    color: Colors.text.inverse,
+    fontSize: Typography.size.display,
+    lineHeight: Typography.lineHeight.display,
+    fontWeight: '800',
+    letterSpacing: -0.8,
+  },
+
+  featureDescription: { color: '#E3DAE8' },
 
   headerCentered: {
     alignItems: 'center',

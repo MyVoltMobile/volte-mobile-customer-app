@@ -61,7 +61,7 @@ export default function NotificationsScreen() {
   }
 
   return (
-    <ShellScreen eyebrow="Account" title="Notifications" description="Messages from VoLTE Mobile.">
+    <ShellScreen headerVariant="feature" eyebrow="Account" title="Notifications" description="Messages from VoLTE Mobile.">
       <View style={styles.list}>
         {Platform.OS === 'android' && <Button label="Enable Android alerts" variant="secondary"
           disabled={updating} onPress={() => void update()} />}
@@ -77,7 +77,10 @@ export default function NotificationsScreen() {
             {messages.map((message) => (
               <Card key={message.id}>
                 <View style={styles.list}>
-                  <Text style={styles.title}>{message.title}</Text>
+                  <View style={styles.messageHeader}>
+                    <Text accessibilityRole="header" style={styles.title}>{message.title}</Text>
+                    {!message.read_at && <Text style={styles.unread}>Unread</Text>}
+                  </View>
                   <Text style={styles.body}>{message.body}</Text>
                   <Text style={styles.body}>{new Date(message.created_at).toLocaleDateString()}</Text>
                   {!message.read_at && <Button label="Mark as read" variant="secondary"
@@ -96,6 +99,8 @@ export default function NotificationsScreen() {
 
 const styles = StyleSheet.create({
   list: { gap: Spacing.md },
-  title: { color: Colors.text.primary, fontSize: Typography.size.titleSmall, fontWeight: '700' },
+  messageHeader: { flexDirection: 'row', alignItems: 'flex-start', gap: Spacing.sm },
+  unread: { color: Colors.brand.secondary, fontSize: Typography.size.caption, fontWeight: '700' },
+  title: { flex: 1, color: Colors.text.primary, fontSize: Typography.size.titleSmall, fontWeight: '700' },
   body: { color: Colors.text.secondary, fontSize: Typography.size.body },
 });

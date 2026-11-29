@@ -340,6 +340,7 @@ export default function DevicesScreen() {
 
   return (
     <ShellScreen
+      headerVariant="feature"
       eyebrow="Account"
       title="My Devices"
       description="Devices linked to your VoLTE Mobile account."
