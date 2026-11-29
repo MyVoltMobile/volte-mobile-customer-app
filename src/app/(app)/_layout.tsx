@@ -253,6 +253,7 @@ export default function CustomerAppLayout() {
         }}
       />
 
+      <Tabs.Screen name="destination-guide" options={{ href: null }} />
       <Tabs.Screen name="offers" options={{ href: null }} />
 
       <Tabs.Screen

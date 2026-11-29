@@ -7,6 +7,7 @@ import {
 } from 'react';
 
 import { Image } from 'expo-image';
+import { useRouter } from 'expo-router';
 
 import {
   ActivityIndicator,
@@ -329,6 +330,7 @@ const destinations = [
 ];
 
 export default function EsimScreen() {
+  const router = useRouter();
   const [section, setSection] = useState<(typeof sections)[number]['id'] | null>(null);
   const hero = useEsimHero();
   const [slideWidth, setSlideWidth] = useState(0);
@@ -394,6 +396,7 @@ export default function EsimScreen() {
         </View>
       </View>
     }>
+      <Button label="Destination Guide" variant="secondary" onPress={() => router.navigate('/destination-guide')} />
       {sections.map(({ id: item, title, subtitle }) => (
         <View key={item} style={styles.section}>
           <Card>

@@ -426,6 +426,11 @@ export default function MoreScreen() {
           <Text accessibilityRole="header" style={styles.groupTitle}>Help and information</Text>
           <View style={styles.menu}>
             <MenuRow
+              title="Destination Guide"
+              description="Explore places in your eSIM destinations."
+              onPress={() => router.navigate('/destination-guide')}
+            />
+            <MenuRow
               title="Support"
               description="Get help with your VoLTE Mobile account."
               onPress={() =>
