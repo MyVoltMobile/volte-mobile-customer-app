@@ -13,6 +13,7 @@ Android 1.0.8 (16), package `com.voltemobile.app`, based on Play test Build 15 c
 | 7 | VoLTE-hosted city search, categorized place cards and map pins in an embedded app view |
 | 8 | Verified Vercel preview is Ready and the guide route responds with HTTP 200. Production returned 404, and no Maps configuration was visible in the project environment settings. |
 | 9 | Deployed Destination Guide to the live portal. Verified HTTP 200 and the production Maps client bundle. Interactive search and Android checks remain pending. |
+| 10 | Live Kingston attractions search returned 12 place cards and map pins. Selecting the Bob Marley Museum card zoomed the map. The current Build 16 branch passed TypeScript and Expo Android export. |
 
 The full customer app TypeScript and Git diff checks passed in Pass 7. Android device checks remain pending.
 
@@ -20,6 +21,6 @@ The full customer app TypeScript and Git diff checks passed in Pass 7. Android d
 
 - Finish the app-wide UI and sponsored-placement review.
 - Connect Rewards & Points to partner enrollment and verification, discounts and points earning, balances, activity, and redemption.
-- Verify live map search in the portal and Android embedded view. Connect confirmed checkout destinations and ERP-managed curated listings.
+- Verify the guide in the Android embedded view. Connect confirmed checkout destinations and ERP-managed curated listings.
 - Confirm wallet support through the existing checkout provider.
 - Verify Android flows, prepare the signed Expo bundle and upload to the existing Google Play test track.
