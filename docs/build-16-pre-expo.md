@@ -18,12 +18,13 @@ Android 1.0.8 (16), package `com.voltemobile.app`, based on Play test Build 15 c
 | 12 | Finished the remaining screen refresh for My Devices, Order History, Notifications, and Search. Search now links to Destination Guide and Rewards & Points. TypeScript passed. |
 | 13 | Linked owned eSIM cards to their own Destination Guide coverage and verified TypeScript. Google Play TEST remains on hold while the functional upgrades are pending. |
 | 14 | Added the ERP featured-listings editor, protected publishing endpoint, and guide cards on the portal curation branch. Database migration and rollout pending. |
+| 15 | Applied the curated-listings migration and deployed ERP publishing and portal cards. Verified the live guide, listings endpoint and existing eSIM image endpoint respond HTTP 200. |
 
 The full customer app TypeScript and Git diff checks passed in Pass 7. Android device checks remain pending.
 
 ## Remaining
 
 - Connect Rewards & Points to partner enrollment and verification, discounts and points earning, balances, activity, and redemption.
-- Apply the curated-listings migration and deploy the portal curation branch. Connect the destination selected at checkout to the confirmed order, including regional plans. Verify the Android guide through Google Play TEST after the upgrades are ready.
+- Connect the destination selected at checkout to the confirmed order, including regional plans. Verify the Android guide through Google Play TEST after the upgrades are ready.
 - Confirm wallet support through the existing checkout provider.
 - Generate the signed Expo Android bundle from Git once Expo EAS access is available. Upload to the existing Google Play test track and use that track for all release testing.
