@@ -1,214 +1,85 @@
-import {
-  useRouter,
-} from 'expo-router';
+import { useRouter } from 'expo-router';
+import { Image } from 'expo-image';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import {
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { useEsimHero } from '@/lib/customer/use-esim-hero';
+import { ShellScreen } from '@/components/shell/shell-screen';
+import { Colors, Radius, Spacing, Typography } from '@/theme/tokens';
 
-import {
-  ShellScreen,
-} from '@/components/shell/shell-screen';
-
-import {
-  Colors,
-  Radius,
-  Spacing,
-  Typography,
-} from '@/theme/tokens';
-
-function ServiceCard({
-  eyebrow,
-  title,
-  description,
-  onPress,
-}: {
-  eyebrow: string;
-  title: string;
-  description: string;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({
-        pressed,
-      }) => [
-        styles.serviceCard,
-        pressed &&
-          styles.serviceCardPressed,
-      ]}
-    >
-      <Text
-        style={
-          styles.serviceEyebrow
-        }
-      >
-        {eyebrow}
-      </Text>
-
-      <Text
-        style={
-          styles.serviceTitle
-        }
-      >
-        {title}
-      </Text>
-
-      <Text
-        style={
-          styles.serviceDescription
-        }
-      >
-        {description}
-      </Text>
-
-      <Text
-        style={
-          styles.serviceAction
-        }
-      >
-        Manage →
-      </Text>
-    </Pressable>
-  );
-}
+const services = [
+  { title: 'My Devices', description: 'View devices linked to your account.', route: '/devices' },
+  { title: 'My IPTV', description: 'Manage your package, renewal and channel lineup.', route: '/iptv' },
+] as const;
 
 export default function ServicesScreen() {
-  const router =
-    useRouter();
+  const router = useRouter();
+  const hero = useEsimHero();
 
   return (
-    <ShellScreen
-      eyebrow="VoLTE Mobile"
-      title="Services"
-      description="Manage the products and services connected to your account."
-    >
-      <View
-        style={
-          styles.list
-        }
+    <ShellScreen title="Services">
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => router.navigate('/esim')}
+        style={({ pressed }) => [styles.feature, pressed && styles.pressed]}
       >
-        <ServiceCard
-          eyebrow="DEVICE"
-          title="My Devices"
-          description="Phones and devices linked to your account."
-          onPress={() =>
-            router.navigate(
-              '/devices',
-            )
-          }
+        <Image
+          {...hero}
+          style={styles.photo}
+          contentFit="cover"
+          contentPosition="top"
+          accessible={false}
         />
+        <View style={styles.featureBody}>
+          <View style={styles.copy}>
+            <Text style={styles.featureTitle}>Global eSIM</Text>
+            <Text style={styles.featureDescription}>Shop travel data or manage your plans.</Text>
+          </View>
+          <Text accessible={false} style={styles.featureArrow}>→</Text>
+        </View>
+      </Pressable>
 
-        <ServiceCard
-          eyebrow="MOBILE"
-          title="My eSIM"
-          description="View your eSIM plans, status and installation options."
-          onPress={() =>
-            router.navigate(
-              '/esim',
-            )
-          }
-        />
-
-        <ServiceCard
-          eyebrow="ENTERTAINMENT"
-          title="My IPTV"
-          description="Your IPTV service, package and renewal information."
-          onPress={() =>
-            router.navigate(
-              '/iptv',
-            )
-          }
-        />
+      <View style={styles.list}>
+        {services.map(({ title, description, route }) => (
+          <Pressable
+            key={route}
+            accessibilityRole="button"
+            onPress={() => router.navigate(route)}
+            style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+          >
+            <View style={styles.copy}>
+              <Text style={styles.rowTitle}>{title}</Text>
+              <Text style={styles.description}>{description}</Text>
+            </View>
+            <Text accessible={false} style={styles.arrow}>›</Text>
+          </Pressable>
+        ))}
       </View>
     </ShellScreen>
   );
 }
 
-const styles =
-  StyleSheet.create({
-    list: {
-      gap:
-        Spacing.md,
-    },
-
-    serviceCard: {
-      minHeight: 168,
-      borderRadius:
-        Radius.lg,
-      borderWidth: 1,
-      borderColor:
-        Colors.border.default,
-      backgroundColor:
-        Colors.background
-          .surface,
-      padding:
-        Spacing.xl,
-      gap:
-        Spacing.sm,
-    },
-
-    serviceCardPressed: {
-      backgroundColor:
-        Colors.background
-          .subtle,
-    },
-
-    serviceEyebrow: {
-      color:
-        Colors.brand.secondary,
-      fontSize:
-        Typography.size
-          .caption,
-      lineHeight:
-        Typography.lineHeight
-          .caption,
-      fontWeight:
-        '700',
-      letterSpacing: 0.8,
-    },
-
-    serviceTitle: {
-      color:
-        Colors.text.primary,
-      fontSize:
-        Typography.size
-          .titleSmall,
-      lineHeight:
-        Typography.lineHeight
-          .titleSmall,
-      fontWeight:
-        '700',
-    },
-
-    serviceDescription: {
-      flexGrow: 1,
-      color:
-        Colors.text
-          .secondary,
-      fontSize:
-        Typography.size
-          .bodySmall,
-      lineHeight:
-        Typography.lineHeight
-          .bodySmall,
-    },
-
-    serviceAction: {
-      color:
-        Colors.brand.primary,
-      fontSize:
-        Typography.size
-          .bodySmall,
-      lineHeight:
-        Typography.lineHeight
-          .bodySmall,
-      fontWeight:
-        '700',
-    },
-  });
+const styles = StyleSheet.create({
+  feature: { borderRadius: Radius.xl, overflow: 'hidden', backgroundColor: '#17121D' },
+  pressed: { opacity: 0.85 },
+  photo: { width: '100%', aspectRatio: 2.15 },
+  featureBody: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, padding: Spacing.lg },
+  featureTitle: { color: Colors.text.inverse, fontSize: 26, fontWeight: '800', letterSpacing: -0.6 },
+  featureDescription: { color: '#E3DAE8', fontSize: Typography.size.bodySmall, lineHeight: 20 },
+  featureArrow: { color: '#F3AFD0', fontSize: 24 },
+  list: { gap: Spacing.sm },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.md,
+    padding: Spacing.lg,
+    borderRadius: Radius.lg,
+    backgroundColor: Colors.background.surface,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: Colors.border.default,
+  },
+  rowPressed: { backgroundColor: Colors.background.subtle },
+  copy: { flex: 1, gap: Spacing.xs },
+  rowTitle: { color: Colors.text.primary, fontSize: Typography.size.titleSmall, fontWeight: '700' },
+  description: { color: Colors.text.secondary, fontSize: Typography.size.bodySmall, lineHeight: 20 },
+  arrow: { color: Colors.brand.secondary, fontSize: 26 },
+});

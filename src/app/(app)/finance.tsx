@@ -115,32 +115,23 @@ function FinanceCard({
           </Text>
         </View>
 
-        <View
-          style={
-            styles.balanceBlock
-          }
-        >
-          <Text
-            style={
-              styles.helper
-            }
-          >
-            Outstanding balance
-          </Text>
-
-          <Text
-            style={
-              styles.balance
-            }
-          >
-            {
-              money(
-                account
-                  .balanceRemaining,
-              )
-            }
-          </Text>
+        <View style={styles.balanceBlock}>
+          <Text style={styles.balanceLabel}>Outstanding balance</Text>
+          <Text style={styles.balance}>{money(account.balanceRemaining)}</Text>
+          <Text style={styles.balanceLabel}>Next payment due · {paymentDate(account.nextDueDate)}</Text>
         </View>
+
+        {account.installmentCheckoutEnabled ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ busy, disabled: busy }}
+            disabled={busy}
+            onPress={onPay}
+            style={({ pressed }) => [styles.pay, (busy || pressed) && styles.payPressed]}
+          >
+            <Text style={styles.retryText}>{busy ? 'Opening checkout…' : 'Pay instalment'}</Text>
+          </Pressable>
+        ) : null}
 
         <View style={styles.details}>
           {[
@@ -148,7 +139,6 @@ function FinanceCard({
             ['Maturity date', paymentDate(account.maturityDate)],
             ['Payment amount', money(account.monthlyPayment)],
             ['Payment frequency', account.paymentFrequency ?? 'Unavailable'],
-            ['Next payment due', paymentDate(account.nextDueDate)],
             ['Term', account.termMonths
               ? `${account.termMonths} ${account.termMonths === 1 ? 'month' : 'months'}`
               : 'Unavailable'],
@@ -159,11 +149,6 @@ function FinanceCard({
             </View>
           ))}
         </View>
-        {account.installmentCheckoutEnabled && (
-          <Pressable accessibilityRole="button" disabled={busy} onPress={onPay} style={[styles.retry, busy && { opacity: 0.6 }]}>
-            <Text style={styles.retryText}>{busy ? "Opening checkout…" : "Pay instalment"}</Text>
-          </Pressable>
-        )}
       </View>
     </Card>
   );
@@ -250,9 +235,8 @@ export default function FinanceScreen() {
 
   return (
     <ShellScreen
-      eyebrow="Customer"
       title="Finance"
-      description="Your VoLTE Mobile device finance information."
+      description="Device payments and balances"
     >
       {loading ? (
         <Card>
@@ -446,19 +430,28 @@ const styles =
     },
 
     balanceBlock: {
-      gap:
-        Spacing.xs,
+      gap: Spacing.xs,
+      backgroundColor: '#17121D',
+      borderRadius: Radius.lg,
+      padding: Spacing.lg,
     },
-
+    balanceLabel: { color: '#E3DAE8', fontSize: Typography.size.bodySmall },
     balance: {
-      color:
-        Colors.text.primary,
-      fontSize: 28,
-      lineHeight: 34,
-      fontWeight:
-        '700',
+      color: Colors.text.inverse,
+      fontSize: 34,
+      fontWeight: '800',
+      fontVariant: ['tabular-nums'],
+      letterSpacing: -0.6,
     },
-
+    pay: {
+      alignItems: 'center',
+      padding: Spacing.md,
+      borderRadius: Radius.md,
+      backgroundColor: Colors.brand.secondary,
+      minHeight: 48,
+      justifyContent: 'center',
+    },
+    payPressed: { backgroundColor: Colors.brand.secondaryPressed },
     details: {
       borderTopWidth: 1,
       borderTopColor:
