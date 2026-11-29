@@ -1,6 +1,9 @@
 import { useCallback, useState } from 'react';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { ActivityIndicator, Linking, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Modal, Platform, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { WebView } from 'react-native-webview';
+import * as WebBrowser from 'expo-web-browser';
 
 import { ShellScreen } from '@/components/shell/shell-screen';
 import { Button } from '@/components/ui/button';
@@ -8,7 +11,7 @@ import { Card } from '@/components/ui/card';
 import { getCustomerEsims } from '@/lib/customer/customer-esims';
 import { Colors, Radius, Spacing, Typography } from '@/theme/tokens';
 
-const categories = ['Attractions', 'Restaurants', 'Hotels and stays'] as const;
+const guideUrl = 'https://portal.voltemobile.com/customer/destination-guide';
 
 function countryName(code: string) {
   try {
@@ -25,6 +28,9 @@ export default function DestinationGuide() {
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [retry, setRetry] = useState(0);
   const [mapError, setMapError] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [mapAttempt, setMapAttempt] = useState(0);
+  const url = selected ? guideUrl + '?country=' + encodeURIComponent(selected) : guideUrl;
 
   useFocusEffect(useCallback(() => {
     let current = true;
@@ -47,11 +53,14 @@ export default function DestinationGuide() {
     return () => { current = false; };
   }, [retry]));
 
-  async function openMap(category: string, code: string) {
+  async function openGuide() {
     setMapError(false);
-    const query = encodeURIComponent(category + ' in ' + countryName(code));
+    if (Platform.OS !== 'web') {
+      setOpen(true);
+      return;
+    }
     try {
-      await Linking.openURL('https://www.google.com/maps/search/?api=1&query=' + query);
+      await WebBrowser.openBrowserAsync(url);
     } catch {
       setMapError(true);
     }
@@ -93,24 +102,53 @@ export default function DestinationGuide() {
           </View>
         </Card>
       )}
-      {state === 'ready' && selected && (
+      {state === 'ready' && (selected || countries.length === 0) && (
         <Card>
           <View style={styles.section}>
-            <Text accessibilityRole="header" style={styles.heading}>{countryName(selected)}</Text>
-            <Text style={styles.body}>Open Google Maps to browse places by category.</Text>
-            {categories.map((category) => (
-              <Button key={category} label={category} variant="secondary"
-                onPress={() => void openMap(category, selected)} />
-            ))}
-            {mapError && <Text accessibilityLiveRegion="polite" style={styles.body}>Google Maps could not be opened.</Text>}
+            <Text accessibilityRole="header" style={styles.heading}>
+              {selected ? countryName(selected) : 'Browse a city'}
+            </Text>
+            <Text style={styles.body}>Find attractions, restaurants and stays on the VoLTE Mobile map.</Text>
+            <Button label="Explore destination" onPress={() => void openGuide()} />
+            {mapError && !open && <Text accessibilityLiveRegion="polite" style={styles.body}>The guide could not be opened.</Text>}
           </View>
         </Card>
+      )}
+      {Platform.OS !== 'web' && open && (
+        <Modal visible animationType="slide" onRequestClose={() => setOpen(false)}>
+          <SafeAreaView style={styles.modal}>
+            <View style={styles.modalBar}>
+              <Button variant="secondary" label="Done" onPress={() => setOpen(false)} />
+            </View>
+            {mapError ? (
+              <View style={styles.modalBar}>
+                <Text accessibilityLiveRegion="polite" style={styles.body}>The guide could not be loaded.</Text>
+                <Button label="Try again" onPress={() => { setMapError(false); setMapAttempt((value) => value + 1); }} />
+              </View>
+            ) : (
+              <WebView
+                key={mapAttempt}
+                source={{ uri: url }}
+                originWhitelist={['*']}
+                onShouldStartLoadWithRequest={(request) =>
+                  request.url === guideUrl || request.url.startsWith(guideUrl + '?')}
+                javaScriptCanOpenWindowsAutomatically={false}
+                setSupportMultipleWindows={false}
+                startInLoadingState
+                onError={() => setMapError(true)}
+                onHttpError={({ nativeEvent }) => { if (nativeEvent.url === url) setMapError(true); }}
+              />
+            )}
+          </SafeAreaView>
+        </Modal>
       )}
     </ShellScreen>
   );
 }
 
 const styles = StyleSheet.create({
+  modal: { flex: 1, backgroundColor: Colors.background.surface },
+  modalBar: { padding: Spacing.md, gap: Spacing.sm },
   hero: { backgroundColor: '#17121D', padding: Spacing.xl, borderRadius: Radius.xl, gap: Spacing.sm },
   title: { color: Colors.text.inverse, fontSize: Typography.size.display, fontWeight: '800' },
   subtitle: { color: '#E3DAE8', fontSize: Typography.size.body, lineHeight: Typography.lineHeight.body },
