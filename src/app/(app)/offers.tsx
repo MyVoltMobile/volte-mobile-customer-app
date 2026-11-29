@@ -249,7 +249,7 @@ export default function OffersScreen() {
   }
 
   return (
-    <ShellScreen eyebrow="Discover" title="Your Offers" description="Personalized opportunities from VoLTE Mobile.">
+    <ShellScreen title="Your Offers" description="Personalized offers from VoLTE Mobile.">
       <View style={styles.content}>
         {loading && <ActivityIndicator accessibilityLabel="Loading your offers" />}
         {!loading && !!loadError && <Card>
@@ -261,7 +261,10 @@ export default function OffersScreen() {
         {!!actionError && <Text accessibilityLiveRegion="polite" style={styles.detail}>{actionError}</Text>}
         {!loading && !loadError && (offers.length ? offers.map((offer) => (
           <OfferCard key={offer.id} offer={offer} busy={busy} submit={(suffix, body) => void submit(suffix, body)} />
-        )) : <Card><Text style={styles.title}>No offers available yet</Text></Card>)}
+        )) : <View style={styles.empty}>
+          <Text accessibilityRole="header" style={styles.emptyTitle}>No offers available yet</Text>
+          <Text style={styles.emptyMessage}>Your personalized offers will appear here.</Text>
+        </View>)}
         <Button label="Explore VoLTE Mobile" onPress={() => void Linking.openURL('https://voltemobile.com/shop').catch(() => {})} />
       </View>
     </ShellScreen>
@@ -270,7 +273,10 @@ export default function OffersScreen() {
 
 const styles = StyleSheet.create({
   content: { gap: Spacing.md },
-  option: { gap: Spacing.sm },
+  option: { gap: Spacing.sm, padding: Spacing.md, borderRadius: 14, backgroundColor: Colors.background.subtle },
+  empty: { gap: Spacing.sm, padding: Spacing.xl, backgroundColor: '#17121D', borderRadius: 24 },
+  emptyTitle: { color: Colors.text.inverse, fontSize: Typography.size.titleSmall, fontWeight: '800' },
+  emptyMessage: { color: '#E3DAE8', fontSize: Typography.size.bodySmall },
   documentTypes: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   answers: { flexDirection: 'row', gap: Spacing.sm },
   title: { color: Colors.text.primary, fontSize: Typography.size.titleSmall, fontWeight: '700' },

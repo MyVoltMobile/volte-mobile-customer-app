@@ -106,9 +106,12 @@ export default function ProfileScreen() {
 
   return (
     <ShellScreen
-      eyebrow="Account"
-      title="Profile"
-      description="Your VoLTE Mobile customer account information."
+      header={
+        <View style={styles.hero}>
+          <Text accessibilityRole="header" style={styles.heroTitle}>Profile</Text>
+          <Text style={styles.heroName}>{customer?.full_name?.trim() || 'VoLTE Mobile account'}</Text>
+        </View>
+      }
     >
       <View style={styles.content}>
         <Card>
@@ -220,6 +223,9 @@ export default function ProfileScreen() {
 
 const styles =
   StyleSheet.create({
+    hero: { padding: Spacing.xl, borderRadius: 24, backgroundColor: '#17121D', gap: Spacing.xs },
+    heroTitle: { color: Colors.text.inverse, fontSize: Typography.size.display, fontWeight: '800' },
+    heroName: { color: '#E3DAE8', fontSize: Typography.size.body },
     content: {
       gap: Spacing.lg,
     },
@@ -242,6 +248,9 @@ const styles =
 
     row: {
       gap: Spacing.xs,
+      paddingTop: Spacing.sm,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: Colors.border.default,
     },
 
     label: {
