@@ -374,9 +374,7 @@ export default function MoreScreen() {
 
   return (
     <ShellScreen
-      eyebrow="Account"
       title="More"
-      description="Account tools, support and more from VoLTE Mobile."
     >
       <View
         style={
@@ -384,11 +382,8 @@ export default function MoreScreen() {
         }
       >
         <Card>
-          <View
-            style={
-              styles.menu
-            }
-          >
+          <Text accessibilityRole="header" style={styles.groupTitle}>Your account</Text>
+          <View style={styles.menu}>
             <MenuRow
               title="Profile"
               description="View your customer account details."
@@ -428,11 +423,8 @@ export default function MoreScreen() {
         </Card>
 
         <Card>
-          <View
-            style={
-              styles.menu
-            }
-          >
+          <Text accessibilityRole="header" style={styles.groupTitle}>Help and information</Text>
+          <View style={styles.menu}>
             <MenuRow
               title="Support"
               description="Get help with your VoLTE Mobile account."
@@ -765,13 +757,18 @@ const styles =
         Spacing.lg,
     },
 
+    groupTitle: {
+      color: Colors.text.primary,
+      fontSize: Typography.size.titleSmall,
+      fontWeight: '800',
+      letterSpacing: -0.4,
+    },
     menu: {
-      marginVertical:
-        -Spacing.sm,
+      marginTop: Spacing.xs,
     },
 
     menuRow: {
-      minHeight: 74,
+      minHeight: 64,
       flexDirection:
         'row',
       alignItems:

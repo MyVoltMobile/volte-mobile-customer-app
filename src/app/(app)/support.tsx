@@ -269,9 +269,12 @@ export default function SupportScreen() {
 
   return (
     <ShellScreen
-      eyebrow="Customer"
-      title="Support"
-      description="Get help with your VoLTE Mobile account and services."
+      header={
+        <View style={styles.hero}>
+          <Text accessibilityRole="header" style={styles.heroTitle}>Support</Text>
+          <Text style={styles.heroSubtitle}>How can we help?</Text>
+        </View>
+      }
     >
       <Card>
         <View
@@ -301,6 +304,7 @@ export default function SupportScreen() {
             </Text>
 
             <TextInput
+              accessibilityLabel="Topic"
               value={topic}
               onChangeText={
                 setTopic
@@ -326,10 +330,11 @@ export default function SupportScreen() {
                 styles.label
               }
             >
-              How can we help?
+              Your message
             </Text>
 
             <TextInput
+              accessibilityLabel="Your message"
               value={message}
               onChangeText={
                 setMessage
@@ -350,6 +355,7 @@ export default function SupportScreen() {
 
           {error ? (
             <Text
+              accessibilityLiveRegion="polite"
               style={
                 styles.error
               }
@@ -360,6 +366,7 @@ export default function SupportScreen() {
 
           {confirmation ? (
             <Text
+              accessibilityLiveRegion="polite"
               style={
                 styles.success
               }
@@ -395,7 +402,7 @@ export default function SupportScreen() {
                   styles.buttonText
                 }
               >
-                Send Request
+                Send request
               </Text>
             )}
           </Pressable>
@@ -412,7 +419,7 @@ export default function SupportScreen() {
             styles.sectionLabel
           }
         >
-          YOUR REQUESTS
+          Your requests
         </Text>
 
         {loading ? (
@@ -436,6 +443,7 @@ export default function SupportScreen() {
         ) : null}
 
         {!loading &&
+        !error &&
         requests.length ===
           0 ? (
           <Card>
@@ -471,6 +479,22 @@ export default function SupportScreen() {
 
 const styles =
   StyleSheet.create({
+    hero: {
+      padding: Spacing.xl,
+      gap: Spacing.xs,
+      borderRadius: Radius.xl,
+      backgroundColor: '#17121D',
+    },
+    heroTitle: {
+      color: Colors.text.inverse,
+      fontSize: Typography.size.display,
+      fontWeight: '800',
+      letterSpacing: -0.8,
+    },
+    heroSubtitle: {
+      color: '#E3DAE8',
+      fontSize: Typography.size.body,
+    },
     form: {
       gap:
         Spacing.lg,
