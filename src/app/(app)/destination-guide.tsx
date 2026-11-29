@@ -30,7 +30,11 @@ export default function DestinationGuide() {
   const [mapError, setMapError] = useState(false);
   const [open, setOpen] = useState(false);
   const [mapAttempt, setMapAttempt] = useState(0);
-  const url = selected ? guideUrl + '?country=' + encodeURIComponent(selected) : guideUrl;
+  const params = new URLSearchParams();
+  if (selected) params.set('country', selected);
+  if (Platform.OS !== 'web') params.set('embed', '1');
+  const query = params.toString();
+  const url = query ? guideUrl + '?' + query : guideUrl;
 
   useFocusEffect(useCallback(() => {
     let current = true;
