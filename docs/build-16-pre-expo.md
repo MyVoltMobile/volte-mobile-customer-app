@@ -14,6 +14,7 @@ Android 1.0.8 (16), package `com.voltemobile.app`, based on Play test Build 15 c
 | 8 | Verified Vercel preview is Ready and the guide route responds with HTTP 200. Production returned 404, and no Maps configuration was visible in the project environment settings. |
 | 9 | Deployed Destination Guide to the live portal. Verified HTTP 200 and the production Maps client bundle. Interactive search and Android checks remain pending. |
 | 10 | Live Kingston attractions search returned 12 place cards and map pins. Selecting the Bob Marley Museum card zoomed the map. The current Build 16 branch passed TypeScript and Expo Android export. |
+| 11 | Added the web portal navigation link and guide-only embedded layout. Live browser search and map verified without sidebar. Build 16 passed TypeScript and Expo Android export again. EAS sign-in remains required for signed build. |
 
 The full customer app TypeScript and Git diff checks passed in Pass 7. Android device checks remain pending.
 
