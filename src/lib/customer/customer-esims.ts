@@ -8,6 +8,7 @@ export type CustomerEsim = {
   description: string | null;
   region: string | null;
   countryCodes: string[];
+  tripDestinationCode?: string | null;
   dataAllowance: string | null;
   validityDays: number | null;
   status: string | null;
@@ -122,6 +123,8 @@ function normalizeEsim(
       stringArray(
         value.countryCodes,
       ),
+
+    tripDestinationCode: nullableString(value.tripDestinationCode),
 
     dataAllowance:
       nullableString(
