@@ -22,6 +22,7 @@ Android 1.0.8 (16), package `com.voltemobile.app`, based on Play test Build 15 c
 | 16 | Wired the website eSIM destination into validated order metadata, exposed it on linked completed eSIM orders, and added app preselection. App TypeScript passed. Vercel rejected the ERP build because the shared checkout file is protected. Checkout release review is tracked in ERP draft PR #156. |
 | 17 | Live ERP and portal support partner-benefit terms on curated listings. Build 16 shows published benefits in Rewards & Points and passes TypeScript. Live listings API returned HTTP 200 with no listings published. |
 | 18 | Deployed the points ledger and authenticated read API, and added balance and recent activity to the Rewards screen. App TypeScript and database permission checks passed. No earning or redemption processing is active. |
+| 19 | Deployed a private partner employee roster and verified-email eligibility check. App displays positive eligibility only. Permission checks and app TypeScript passed. Partner enrollment and earning/redemption remain pending. |
 
 The full customer app TypeScript and Git diff checks passed in Pass 7. Android device checks remain pending.
 
