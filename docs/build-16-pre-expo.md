@@ -34,6 +34,7 @@ Android 1.0.8 (16), package `com.voltemobile.app`, based on Play test Build 15 c
 | 28 | Added customer QR/manual Rewards Pass and drafted cashier-scoped pass verification. The merchant branch and migration are pending rollout. Checkout posting, pass consumption, cashier provisioning and camera scan are pending. |
 | 29 | Connected the merchant form to atomic, one-time receipt posting for ICONS MEDIA earning. The cashier applies the discount in their own till. Merchant redemption, camera scanning, cashier setup, deployment and verification remain pending. |
 | 30 | Applied the Rewards Pass migrations and deployed the merchant earning workflow. Merchant page returned HTTP 200, POST-only API rejected GET, and only the server can post receipts. Zero active cashier assignments. |
+| 31 | Deployed a standalone merchant workspace and camera QR scanning on compatible browsers, with manual code entry available. Zero active ICONS MEDIA cashiers, so a signed-in scan has not been verified. |
 
 The full customer app TypeScript and Git diff checks passed in Pass 7. Android device checks remain pending.
 
