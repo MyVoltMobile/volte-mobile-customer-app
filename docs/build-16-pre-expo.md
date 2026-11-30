@@ -38,6 +38,11 @@ Android 1.0.8 (16), package `com.voltemobile.app`, based on Play test Build 15 c
 
 The full customer app TypeScript and Git diff checks passed in Pass 7. Android device checks remain pending.
 
+## Full Google Play TEST scope
+
+- Partial refund points adjustments and the manager form are implemented on ERP branch `codex/full-build16-rewards`. Migration, deployment and verification are pending.
+- Keep the Play test release on hold for cashier redemption, ICONS MEDIA POS integration and the checkout destination release.
+
 ## Remaining
 
 - Enroll approved ICONS MEDIA employee work emails. Verify the first manager-recorded receipt and connect partner checkout automation. Partial refunds are pending.
