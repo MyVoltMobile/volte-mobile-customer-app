@@ -28,6 +28,7 @@ Android 1.0.8 (16), package `com.voltemobile.app`, based on Play test Build 15 c
 | 22 | Deployed private ERP offer terms for partner discount percentage, eligibility, and points earning and redemption terms. ICONS MEDIA has no saved terms. Checkout and points posting are pending. |
 | 23 | Saved ICONS MEDIA’s approved 3% discount on all purchases. Points were requested alongside the discount, with earning and redemption rates pending approval. |
 | 24 | Saved approved ICONS MEDIA points terms and deployed manager receipt posting and full refund reversal. Confirmed customer RPC access is denied. No receipts posted during rollout. |
+| 25 | Deployed the authenticated ICONS MEDIA offer response and added the discount, earning and redemption terms to the app. TypeScript passed. No real receipts were on record. |
 
 The full customer app TypeScript and Git diff checks passed in Pass 7. Android device checks remain pending.
 
