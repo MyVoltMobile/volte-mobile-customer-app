@@ -40,16 +40,18 @@ Android 1.0.8 (16), package `com.voltemobile.app`, based on Play test Build 15 c
 
 | 33 | Drafted cashier-side ICONS MEDIA points redemption on `codex/build16-cashier-redemption` (`53022f3`). The cashier can reserve points before payment, finalize them with a paid receipt, or release the reservation. The TypeScript and TSX changes transpile. Database migration and full portal build are pending. |
 
+| 34 | Applied the cashier redemption migration and deployed the portal from `53022f3`. Production is Ready, and database grants restrict access to the server. No real receipt or redemption was submitted. |
+
 The full customer app TypeScript and Git diff checks passed in Pass 7. Android device checks remain pending.
 
 ## Full Google Play TEST scope
 
 - Partial refund points adjustments and the manager form are deployed from ERP branch `codex/full-build16-rewards` at `30f3a53`.
-- Keep the Play test release on hold for cashier redemption, ICONS MEDIA POS integration and the checkout destination release.
+- Keep the Play test release on hold for ICONS MEDIA POS integration and the checkout destination release.
 
 ## Remaining
 
-- Enroll approved ICONS MEDIA employee work emails. Verify the first manager-recorded receipt and connect partner checkout automation. Cashier-side redemption remains pending.
+- Enroll approved ICONS MEDIA employee work emails. Verify the first manager-recorded receipt and connect partner checkout automation. Cashier-side redemption is deployed. The first real transaction remains unverified.
 - Connect the destination selected at checkout to the confirmed order, including regional plans. Verify the Android guide through Google Play TEST after the upgrades are ready.
 - Confirm wallet support through the existing checkout provider.
 - Generate the signed Expo Android bundle from Git once Expo EAS access is available. Upload to the existing Google Play test track and use that track for all release testing.
