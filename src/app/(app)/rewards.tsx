@@ -18,7 +18,15 @@ function isPartnerBenefit(value: unknown): value is PartnerBenefit {
 }
 
 type PointsEntry = { id: string; points: number; description: string; created_at: string };
-type PointsSummary = { balance: string; activity: PointsEntry[]; partnerEmployeeEligible?: boolean | null };
+type IconsMediaOffer = {
+  name: string;
+  discountPercent: number;
+  eligiblePurchases: string;
+  earningTerms: string;
+  redemptionTerms: string;
+};
+
+type PointsSummary = { balance: string; activity: PointsEntry[]; partnerEmployeeEligible?: boolean | null; iconsMediaOffer?: IconsMediaOffer | null };
 
 function PointsCard() {
   const [summary, setSummary] = useState<PointsSummary | null>(null);
@@ -50,6 +58,16 @@ function PointsCard() {
             <Text style={styles.balance}>{summary.balance} points</Text>
             {summary.partnerEmployeeEligible === true && (
               <Text style={styles.partnerName}>Partner employee verified</Text>
+            )}
+            {summary.iconsMediaOffer && (
+              <View style={styles.benefit}>
+                <Text accessibilityRole="header" style={styles.heading}>{summary.iconsMediaOffer.name}</Text>
+                <Text style={styles.partnerName}>{summary.iconsMediaOffer.discountPercent}% off + points</Text>
+                <Text style={styles.body}>{summary.iconsMediaOffer.eligiblePurchases}</Text>
+                <Text style={styles.body}>{summary.iconsMediaOffer.earningTerms}</Text>
+                <Text style={styles.body}>{summary.iconsMediaOffer.redemptionTerms}</Text>
+                <Text style={styles.body}>Ask staff to record your rewards when you pay.</Text>
+              </View>
             )}
             <Text accessibilityRole="header" style={styles.partnerName}>Recent activity</Text>
             {summary.activity.length === 0 && <Text style={styles.body}>No points activity yet.</Text>}
