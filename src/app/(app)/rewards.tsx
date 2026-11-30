@@ -1,13 +1,49 @@
-import { useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { ShellScreen } from '@/components/shell/shell-screen';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
+import { customerApiBaseUrl } from '@/lib/customer/customer-api';
 import { Colors, Radius, Spacing, Typography } from '@/theme/tokens';
+
+type PartnerBenefit = { name: string; city: string; country: string; partnerBenefit: string };
+
+function isPartnerBenefit(value: unknown): value is PartnerBenefit {
+  if (!value || typeof value !== 'object') return false;
+  const { name, city, country, partnerBenefit } = value as Partial<PartnerBenefit>;
+  return typeof name === 'string' && typeof city === 'string' &&
+    typeof country === 'string' && typeof partnerBenefit === 'string' && Boolean(partnerBenefit.trim());
+}
 
 export default function RewardsScreen() {
   const router = useRouter();
+  const [benefits, setBenefits] = useState<PartnerBenefit[]>([]);
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading');
+
+  useFocusEffect(useCallback(() => {
+    const controller = new AbortController();
+    setLoadState('loading');
+    async function load() {
+      try {
+        const response = await fetch(customerApiBaseUrl() + '/api/public/destination-guide-listings', {
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error();
+        const result = await response.json();
+        if (!Array.isArray(result.listings)) throw new Error();
+        if (!controller.signal.aborted) {
+          setBenefits(result.listings.filter(isPartnerBenefit));
+          setLoadState('ready');
+        }
+      } catch {
+        if (!controller.signal.aborted) setLoadState('error');
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, []));
 
   return (
     <ShellScreen header={
@@ -18,10 +54,16 @@ export default function RewardsScreen() {
     }>
       <Card>
         <View style={styles.section}>
-          <Text accessibilityRole="header" style={styles.heading}>Partner rewards are coming</Text>
-          <Text style={styles.body}>
-            Participating businesses will offer a discount or points on everyday purchases and services.
-          </Text>
+          <Text accessibilityRole="header" style={styles.heading}>Partner benefits</Text>
+          {loadState === 'loading' && <Text style={styles.body}>Loading partner benefits…</Text>}
+          {loadState === 'error' && <Text style={styles.body}>Partner benefits are temporarily unavailable.</Text>}
+          {loadState === 'ready' && (benefits.length ? benefits.map((place, index) => (
+            <View key={place.country + place.city + place.name + index} style={styles.benefit}>
+              <Text style={styles.partnerName}>{place.name}</Text>
+              <Text style={styles.body}>{place.city}, {place.country}</Text>
+              <Text style={styles.body}>{place.partnerBenefit}</Text>
+            </View>
+          )) : <Text style={styles.body}>No partner benefits have been published yet.</Text>)}
         </View>
       </Card>
 
@@ -54,6 +96,8 @@ const styles = StyleSheet.create({
     fontSize: Typography.size.body,
     lineHeight: Typography.lineHeight.body,
   },
+  benefit: { gap: Spacing.xs, borderTopColor: Colors.border.default, borderTopWidth: 1, paddingTop: Spacing.md },
+  partnerName: { color: Colors.text.primary, fontSize: Typography.size.body, fontWeight: '700' },
   section: { gap: Spacing.md },
   heading: { color: Colors.text.primary, fontSize: Typography.size.titleSmall, fontWeight: '700' },
   body: { color: Colors.text.secondary, fontSize: Typography.size.body, lineHeight: Typography.lineHeight.body },
