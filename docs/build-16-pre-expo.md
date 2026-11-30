@@ -36,16 +36,18 @@ Android 1.0.8 (16), package `com.voltemobile.app`, based on Play test Build 15 c
 | 30 | Applied the Rewards Pass migrations and deployed the merchant earning workflow. Merchant page returned HTTP 200, POST-only API rejected GET, and only the server can post receipts. Zero active cashier assignments. |
 | 31 | Deployed a standalone merchant workspace and camera QR scanning on compatible browsers, with manual code entry available. Zero active ICONS MEDIA cashiers, so a signed-in scan has not been verified. |
 
+| 32 | Applied the ICONS MEDIA partial-refund migration and deployed the ERP form. Managers enter the cumulative pre-tax subtotal refunded. Points earned are reversed and points redeemed are restored proportionally. Vercel production is Ready. No real refund was submitted. |
+
 The full customer app TypeScript and Git diff checks passed in Pass 7. Android device checks remain pending.
 
 ## Full Google Play TEST scope
 
-- Partial refund points adjustments and the manager form are implemented on ERP branch `codex/full-build16-rewards`. Migration, deployment and verification are pending.
+- Partial refund points adjustments and the manager form are deployed from ERP branch `codex/full-build16-rewards` at `30f3a53`.
 - Keep the Play test release on hold for cashier redemption, ICONS MEDIA POS integration and the checkout destination release.
 
 ## Remaining
 
-- Enroll approved ICONS MEDIA employee work emails. Verify the first manager-recorded receipt and connect partner checkout automation. Partial refunds are pending.
+- Enroll approved ICONS MEDIA employee work emails. Verify the first manager-recorded receipt and connect partner checkout automation. Cashier-side redemption remains pending.
 - Connect the destination selected at checkout to the confirmed order, including regional plans. Verify the Android guide through Google Play TEST after the upgrades are ready.
 - Confirm wallet support through the existing checkout provider.
 - Generate the signed Expo Android bundle from Git once Expo EAS access is available. Upload to the existing Google Play test track and use that track for all release testing.
