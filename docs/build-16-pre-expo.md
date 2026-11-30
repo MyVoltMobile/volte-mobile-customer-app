@@ -27,12 +27,13 @@ Android 1.0.8 (16), package `com.voltemobile.app`, based on Play test Build 15 c
 | 21 | Activated the enrolled ICONS MEDIA partner. No active work emails are on its roster. Drafted atomic receipt-based points recording and redemption on the ERP transaction branch. |
 | 22 | Deployed private ERP offer terms for partner discount percentage, eligibility, and points earning and redemption terms. ICONS MEDIA has no saved terms. Checkout and points posting are pending. |
 | 23 | Saved ICONS MEDIA’s approved 3% discount on all purchases. Points were requested alongside the discount, with earning and redemption rates pending approval. |
+| 24 | Saved approved ICONS MEDIA points terms and deployed manager receipt posting and full refund reversal. Confirmed customer RPC access is denied. No receipts posted during rollout. |
 
 The full customer app TypeScript and Git diff checks passed in Pass 7. Android device checks remain pending.
 
 ## Remaining
 
-- Enroll approved ICONS MEDIA employee work emails. Set partner discount, earning and redemption terms and connect transactions to an authorized workflow.
+- Enroll approved ICONS MEDIA employee work emails. Verify the first manager-recorded receipt and connect partner checkout automation. Partial refunds are pending.
 - Connect the destination selected at checkout to the confirmed order, including regional plans. Verify the Android guide through Google Play TEST after the upgrades are ready.
 - Confirm wallet support through the existing checkout provider.
 - Generate the signed Expo Android bundle from Git once Expo EAS access is available. Upload to the existing Google Play test track and use that track for all release testing.
