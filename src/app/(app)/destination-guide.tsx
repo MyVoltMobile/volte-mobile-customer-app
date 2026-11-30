@@ -49,8 +49,9 @@ export default function DestinationGuide() {
       const available = [...new Set(plans.flatMap(esimDestinationCodes))];
       setPlanName(matchingPlan?.planName ?? null);
       setCountries(available);
-      setSelected((previous) => previous && available.includes(previous)
-        ? previous
+      const tripCode = matchingPlan?.tripDestinationCode;
+      setSelected(tripCode && available.includes(tripCode)
+        ? tripCode
         : available.length === 1 ? available[0] : undefined);
       setState('ready');
     }).catch(() => {
