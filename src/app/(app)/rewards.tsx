@@ -18,7 +18,7 @@ function isPartnerBenefit(value: unknown): value is PartnerBenefit {
 }
 
 type PointsEntry = { id: string; points: number; description: string; created_at: string };
-type PointsSummary = { balance: string; activity: PointsEntry[] };
+type PointsSummary = { balance: string; activity: PointsEntry[]; partnerEmployeeEligible?: boolean | null };
 
 function PointsCard() {
   const [summary, setSummary] = useState<PointsSummary | null>(null);
@@ -48,6 +48,9 @@ function PointsCard() {
         {summary ? (
           <>
             <Text style={styles.balance}>{summary.balance} points</Text>
+            {summary.partnerEmployeeEligible === true && (
+              <Text style={styles.partnerName}>Partner employee verified</Text>
+            )}
             <Text accessibilityRole="header" style={styles.partnerName}>Recent activity</Text>
             {summary.activity.length === 0 && <Text style={styles.body}>No points activity yet.</Text>}
             {summary.activity.map((entry) => (
