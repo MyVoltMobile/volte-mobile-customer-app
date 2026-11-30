@@ -26,6 +26,7 @@ Android 1.0.8 (16), package `com.voltemobile.app`, based on Play test Build 15 c
 | 20 | Deployed partner enrollment and employee roster controls in ERP Promotions. API requires an active admin or manager linked by Auth user ID. No partner or employee records were added during rollout. |
 | 21 | Activated the enrolled ICONS MEDIA partner. No active work emails are on its roster. Drafted atomic receipt-based points recording and redemption on the ERP transaction branch. |
 | 22 | Deployed private ERP offer terms for partner discount percentage, eligibility, and points earning and redemption terms. ICONS MEDIA has no saved terms. Checkout and points posting are pending. |
+| 23 | Saved ICONS MEDIA’s approved 3% discount on all purchases. Points were requested alongside the discount, with earning and redemption rates pending approval. |
 
 The full customer app TypeScript and Git diff checks passed in Pass 7. Android device checks remain pending.
 
