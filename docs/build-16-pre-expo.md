@@ -32,6 +32,7 @@ Android 1.0.8 (16), package `com.voltemobile.app`, based on Play test Build 15 c
 | 26 | Deployed an ERP receipt preview for ICONS MEDIA discount, points applied, pre-tax total and points earned. The live receipt ledger was empty. |
 | 27 | Added card-only payment messaging and visible unavailable wallet options to app eSIM, finance and IPTV renewal screens. TypeScript passed. Located an existing VoLTE receipt for calculation-only verification. |
 | 28 | Added customer QR/manual Rewards Pass and drafted cashier-scoped pass verification. The merchant branch and migration are pending rollout. Checkout posting, pass consumption, cashier provisioning and camera scan are pending. |
+| 29 | Connected the merchant form to atomic, one-time receipt posting for ICONS MEDIA earning. The cashier applies the discount in their own till. Merchant redemption, camera scanning, cashier setup, deployment and verification remain pending. |
 
 The full customer app TypeScript and Git diff checks passed in Pass 7. Android device checks remain pending.
 
