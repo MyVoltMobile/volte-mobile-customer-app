@@ -38,6 +38,8 @@ Android 1.0.8 (16), package `com.voltemobile.app`, based on Play test Build 15 c
 
 | 32 | Applied the ICONS MEDIA partial-refund migration and deployed the ERP form. Managers enter the cumulative pre-tax subtotal refunded. Points earned are reversed and points redeemed are restored proportionally. Vercel production is Ready. No real refund was submitted. |
 
+| 33 | Drafted cashier-side ICONS MEDIA points redemption on `codex/build16-cashier-redemption` (`53022f3`). The cashier can reserve points before payment, finalize them with a paid receipt, or release the reservation. The TypeScript and TSX changes transpile. Database migration and full portal build are pending. |
+
 The full customer app TypeScript and Git diff checks passed in Pass 7. Android device checks remain pending.
 
 ## Full Google Play TEST scope
