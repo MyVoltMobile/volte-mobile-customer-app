@@ -1,3 +1,4 @@
+import { CheckoutPaymentMethods } from '@/components/ui/checkout-payment-methods';
 import { SlideToConfirm } from '@/components/ui/slide-to-confirm';
 import { IptvUpgrade } from '@/components/ui/iptv-upgrade';
 import { IptvChannelLineup } from '@/components/ui/iptv-channel-lineup';
@@ -361,6 +362,7 @@ export default function IptvScreen() {
               {early ? <Text style={styles.upcoming}>Upcoming · No payment due yet</Text> : null}
               <Detail label="Renewal amount" value={`J$${(renewal.amountCents / 100).toFixed(2)}`} />
               <Detail label="Next renewal" value={formatDate(renewal.renewalDate)} />
+              <CheckoutPaymentMethods />
               <SlideToConfirm muted={early} busy={paying}
                 label={early ? 'Slide to renew early' : 'Slide to pay renewal'}
                 confirmationTitle={early ? 'Renew early?' : 'Pay renewal?'}

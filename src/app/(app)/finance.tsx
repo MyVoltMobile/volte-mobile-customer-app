@@ -1,3 +1,4 @@
+import { CheckoutPaymentMethods } from '@/components/ui/checkout-payment-methods';
 import {
   useCallback,
   useRef,
@@ -122,6 +123,8 @@ function FinanceCard({
         </View>
 
         {account.installmentCheckoutEnabled ? (
+          <>
+          <CheckoutPaymentMethods />
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ busy, disabled: busy }}
@@ -131,6 +134,7 @@ function FinanceCard({
           >
             <Text style={styles.retryText}>{busy ? 'Opening checkout…' : 'Pay instalment'}</Text>
           </Pressable>
+          </>
         ) : null}
 
         <View style={styles.details}>

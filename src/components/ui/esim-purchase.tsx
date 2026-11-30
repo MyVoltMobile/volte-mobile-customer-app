@@ -1,3 +1,4 @@
+import { CheckoutPaymentMethods } from '@/components/ui/checkout-payment-methods';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
@@ -201,6 +202,7 @@ export function EsimPurchase({ initialDestination, onReturn }: {
         })}
         {selectedPlan ? <Text style={styles.caption}>Review your selected plan on the storefront before checkout.</Text> : null}
         {plans?.length === 0 ? <Text style={styles.caption}>No purchasable recommendations for this trip.</Text> : null}
+        {selectedPlan && <CheckoutPaymentMethods />}
         <Button label={selectedPlan ? "Continue with selected plan" : "Browse eSIMs on website"} variant="secondary" disabled={opening}
           onPress={() => void openStore()} />
         {error ? <Text accessibilityLiveRegion="polite" style={styles.caption}>{error}</Text> : null}
