@@ -24,12 +24,13 @@ Android 1.0.8 (16), package `com.voltemobile.app`, based on Play test Build 15 c
 | 18 | Deployed the points ledger and authenticated read API, and added balance and recent activity to the Rewards screen. App TypeScript and database permission checks passed. No earning or redemption processing is active. |
 | 19 | Deployed a private partner employee roster and verified-email eligibility check. App displays positive eligibility only. Permission checks and app TypeScript passed. Partner enrollment and earning/redemption remain pending. |
 | 20 | Deployed partner enrollment and employee roster controls in ERP Promotions. API requires an active admin or manager linked by Auth user ID. No partner or employee records were added during rollout. |
+| 21 | Activated the enrolled ICONS MEDIA partner. No active work emails are on its roster. Drafted atomic receipt-based points recording and redemption on the ERP transaction branch. |
 
 The full customer app TypeScript and Git diff checks passed in Pass 7. Android device checks remain pending.
 
 ## Remaining
 
-- Enroll the first approved partner and roster. Implement discount and points earning and redemption transactions.
+- Enroll approved ICONS MEDIA employee work emails. Set partner discount, earning and redemption terms and connect transactions to an authorized workflow.
 - Connect the destination selected at checkout to the confirmed order, including regional plans. Verify the Android guide through Google Play TEST after the upgrades are ready.
 - Confirm wallet support through the existing checkout provider.
 - Generate the signed Expo Android bundle from Git once Expo EAS access is available. Upload to the existing Google Play test track and use that track for all release testing.
