@@ -46,6 +46,8 @@ Android 1.0.8 (16), package `com.voltemobile.app`, based on Play test Build 15 c
 
 | 36 | Rebased the two eSIM destination changes onto the live portal commit `53022f3` and opened draft PR #157 for separate checkout approval. Production and Google Play TEST are pending. |
 
+| 37 | Marked checkout PR #157 ready for review. Confirmed EAS production is configured for a store Android App Bundle. Expo signing access is unavailable in the current workspace. |
+
 The full customer app TypeScript and Git diff checks passed in Pass 7. Android device checks remain pending.
 
 ## Full Google Play TEST scope
