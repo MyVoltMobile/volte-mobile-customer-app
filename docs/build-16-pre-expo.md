@@ -42,6 +42,8 @@ Android 1.0.8 (16), package `com.voltemobile.app`, based on Play test Build 15 c
 
 | 34 | Applied the cashier redemption migration and deployed the portal from `53022f3`. Production is Ready, and database grants restrict access to the server. No real receipt or redemption was submitted. |
 
+| 35 | Traced eSIM destination handoff in the available storefront source. The eSIM cart line includes `destination_code` and checkout forwards service metadata. Documented the separate checkout approval and Google Play TEST scenarios in ERP draft PR #156. Production checkout and the Android release remain pending. |
+
 The full customer app TypeScript and Git diff checks passed in Pass 7. Android device checks remain pending.
 
 ## Full Google Play TEST scope
