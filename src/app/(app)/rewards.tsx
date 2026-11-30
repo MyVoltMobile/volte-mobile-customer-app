@@ -5,7 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { ShellScreen } from '@/components/shell/shell-screen';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { customerApiBaseUrl } from '@/lib/customer/customer-api';
+import { authenticatedCustomerFetch, customerApiBaseUrl } from '@/lib/customer/customer-api';
 import { Colors, Radius, Spacing, Typography } from '@/theme/tokens';
 
 type PartnerBenefit = { name: string; city: string; country: string; partnerBenefit: string };
@@ -15,6 +15,54 @@ function isPartnerBenefit(value: unknown): value is PartnerBenefit {
   const { name, city, country, partnerBenefit } = value as Partial<PartnerBenefit>;
   return typeof name === 'string' && typeof city === 'string' &&
     typeof country === 'string' && typeof partnerBenefit === 'string' && Boolean(partnerBenefit.trim());
+}
+
+type PointsEntry = { id: string; points: number; description: string; created_at: string };
+type PointsSummary = { balance: string; activity: PointsEntry[] };
+
+function PointsCard() {
+  const [summary, setSummary] = useState<PointsSummary | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useFocusEffect(useCallback(() => {
+    const controller = new AbortController();
+    setSummary(null);
+    setFailed(false);
+    void authenticatedCustomerFetch('/api/public/customer-rewards', { signal: controller.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error();
+        const result = await response.json();
+        if (typeof result.balance !== 'string' || !/^-?\d+$/.test(result.balance) ||
+            !Array.isArray(result.activity)) throw new Error();
+        if (!controller.signal.aborted) setSummary(result);
+      }).catch(() => {
+        if (!controller.signal.aborted) setFailed(true);
+      });
+    return () => controller.abort();
+  }, []));
+
+  return (
+    <Card>
+      <View style={styles.section}>
+        <Text accessibilityRole="header" style={styles.heading}>Points balance</Text>
+        {summary ? (
+          <>
+            <Text style={styles.balance}>{summary.balance} points</Text>
+            <Text accessibilityRole="header" style={styles.partnerName}>Recent activity</Text>
+            {summary.activity.length === 0 && <Text style={styles.body}>No points activity yet.</Text>}
+            {summary.activity.map((entry) => (
+              <View key={entry.id} style={styles.benefit}>
+                <Text style={styles.partnerName}>{entry.description}</Text>
+                <Text style={styles.body}>{entry.points > 0 ? '+' : ''}{entry.points} points · {new Date(entry.created_at).toLocaleDateString()}</Text>
+              </View>
+            ))}
+          </>
+        ) : <Text accessibilityLiveRegion="polite" style={styles.body}>
+          {failed ? 'Points activity is temporarily unavailable.' : 'Loading your points…'}
+        </Text>}
+      </View>
+    </Card>
+  );
 }
 
 export default function RewardsScreen() {
@@ -52,6 +100,7 @@ export default function RewardsScreen() {
         <Text style={styles.subtitle}>Everyday benefits with participating businesses.</Text>
       </View>
     }>
+      <PointsCard />
       <Card>
         <View style={styles.section}>
           <Text accessibilityRole="header" style={styles.heading}>Partner benefits</Text>
@@ -96,6 +145,7 @@ const styles = StyleSheet.create({
     fontSize: Typography.size.body,
     lineHeight: Typography.lineHeight.body,
   },
+  balance: { color: Colors.brand.secondary, fontSize: Typography.size.display, fontWeight: '800' },
   benefit: { gap: Spacing.xs, borderTopColor: Colors.border.default, borderTopWidth: 1, paddingTop: Spacing.md },
   partnerName: { color: Colors.text.primary, fontSize: Typography.size.body, fontWeight: '700' },
   section: { gap: Spacing.md },
