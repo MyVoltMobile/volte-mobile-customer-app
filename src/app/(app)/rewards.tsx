@@ -1,4 +1,5 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { Image } from 'expo-image';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -27,6 +28,56 @@ type IconsMediaOffer = {
 };
 
 type PointsSummary = { balance: string; activity: PointsEntry[]; partnerEmployeeEligible?: boolean | null; iconsMediaOffer?: IconsMediaOffer | null };
+
+function RewardsPass() {
+  const [pass, setPass] = useState<{ code: string; qrSvg: string; expiresAt: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+
+  useEffect(() => {
+    if (!pass) return;
+    const timeout = setTimeout(() => setPass(null), Math.max(0, Date.parse(pass.expiresAt) - Date.now()));
+    return () => clearTimeout(timeout);
+  }, [pass]);
+
+  async function show() {
+    setBusy(true);
+    setMessage('');
+    try {
+      const response = await authenticatedCustomerFetch('/api/public/reward-pass', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'issue' }),
+      });
+      const result = await response.json();
+      if (!response.ok || !/^[A-F0-9]{24}$/.test(result.code) ||
+          typeof result.qrSvg !== 'string' || !(Date.parse(result.expiresAt) > Date.now())) throw new Error();
+      setPass(result);
+    } catch {
+      setMessage('Could not open your Rewards Pass. Try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Card>
+      <View style={styles.section}>
+        <Text accessibilityRole="header" style={styles.heading}>Rewards Pass</Text>
+        <Button label={pass ? 'Hide Rewards Pass' : 'Show Rewards Pass'} disabled={busy}
+          onPress={() => pass ? setPass(null) : void show()} />
+        {pass && <>
+          <Image accessibilityLabel="Rewards Pass QR code" cachePolicy="none" contentFit="contain"
+            source={{ uri: 'data:image/svg+xml;base64,' + btoa(pass.qrSvg) }}
+            style={{ width: 200, height: 200, alignSelf: 'center' }} />
+          <Text selectable style={styles.partnerName}>{pass.code.match(/.{4}/g)?.join(' ')}</Text>
+          <Text style={styles.body}>Show this code to the cashier. It expires in five minutes.</Text>
+        </>}
+        {!!message && <Text accessibilityLiveRegion="polite" style={styles.body}>{message}</Text>}
+      </View>
+    </Card>
+  );
+}
 
 function PointsCard() {
   const [summary, setSummary] = useState<PointsSummary | null>(null);
@@ -121,6 +172,7 @@ export default function RewardsScreen() {
         <Text style={styles.subtitle}>Everyday benefits with participating businesses.</Text>
       </View>
     }>
+      <RewardsPass />
       <PointsCard />
       <Card>
         <View style={styles.section}>
