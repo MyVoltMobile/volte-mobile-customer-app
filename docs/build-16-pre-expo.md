@@ -19,6 +19,7 @@ Android 1.0.8 (16), package `com.voltemobile.app`, based on Play test Build 15 c
 | 13 | Linked owned eSIM cards to their own Destination Guide coverage and verified TypeScript. Google Play TEST remains on hold while the functional upgrades are pending. |
 | 14 | Added the ERP featured-listings editor, protected publishing endpoint, and guide cards on the portal curation branch. Database migration and rollout pending. |
 | 15 | Applied the curated-listings migration and deployed ERP publishing and portal cards. Verified the live guide, listings endpoint and existing eSIM image endpoint respond HTTP 200. |
+| 16 | Wired the website eSIM destination into validated order metadata, exposed it on linked completed eSIM orders, and added app preselection. ERP rollout pending. |
 
 The full customer app TypeScript and Git diff checks passed in Pass 7. Android device checks remain pending.
 
