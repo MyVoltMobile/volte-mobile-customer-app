@@ -21,7 +21,7 @@ type ShellScreenProps = {
   header?: ReactNode;
   children?: ReactNode;
   scroll?: boolean;
-  appearance?: 'light' | 'dark' | 'edge';
+  appearance?: 'light' | 'dark' | 'edge' | 'dark-edge';
   headerVariant?: 'plain' | 'feature';
   headerAlign?: 'left' | 'center';
 };
@@ -37,8 +37,10 @@ export function ShellScreen({
   headerVariant = 'plain',
   headerAlign = 'left',
 }: ShellScreenProps) {
+  const edge = appearance === 'edge' || appearance === 'dark-edge';
+  const dark = appearance === 'dark' || appearance === 'dark-edge';
   const content = (
-    <View style={[styles.content, appearance === 'edge' && styles.edgeContent]}>
+    <View style={[styles.content, edge && styles.edgeContent, appearance === 'dark-edge' && styles.fullWidth]}>
       <View
         style={[
           styles.header,
@@ -94,10 +96,10 @@ export function ShellScreen({
   );
 
   return (
-    <SafeAreaView style={[styles.safeArea, appearance === 'dark' && styles.dark]}>
+    <SafeAreaView style={[styles.safeArea, dark && styles.dark]}>
       {scroll ? (
         <ScrollView
-          contentContainerStyle={[styles.scrollContent, appearance === 'edge' && styles.edgeSpacing]}
+          contentContainerStyle={[styles.scrollContent, edge && styles.edgeSpacing]}
           keyboardShouldPersistTaps="handled"
         >
           {content}
@@ -115,6 +117,7 @@ const styles = StyleSheet.create({
   dark: { backgroundColor: '#151217' },
   edgeSpacing: { paddingHorizontal: 0, paddingTop: 0 },
   edgeContent: { gap: 0 },
+  fullWidth: { maxWidth: '100%' },
   safeArea: {
     flex: 1,
     backgroundColor: Colors.background.app,

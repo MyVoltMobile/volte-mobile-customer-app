@@ -356,7 +356,7 @@ export default function IptvScreen() {
     : undefined;
 
   return (
-    <ShellScreen appearance="dark" header={
+    <ShellScreen appearance="dark-edge" header={
       <View style={styles.hero}>
         <StatusBar style="light" />
         <Image source={require('../../../assets/iptv/watch-at-home.jpg')}
@@ -373,119 +373,67 @@ export default function IptvScreen() {
         </View>
       </View>
     }>
-      {renewals.map((renewal, index) => {
-        const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Jamaica',
-          year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-        const early = /^\d{4}-\d{2}-\d{2}$/.test(renewal.renewalDate) && renewal.renewalDate > today;
-        const amount = 'J$' + (renewal.amountCents / 100).toLocaleString('en-JM', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        return (
-          <View key={renewal.subscriptionId} style={[styles.renewalPanel, index === 0 && styles.firstRenewal]}>
-            <View style={styles.renewalBody}>
-              <View style={styles.renewalHeader}>
-                <Text style={styles.renewalLabel}>Your subscription</Text>
-                <View style={styles.renewalRow}>
-                  <Text accessibilityRole="header" style={[styles.title, styles.onRenewal, styles.renewalName]}>{renewal.serviceName}</Text>
-                  {activeService?.serviceName === renewal.serviceName && <Text style={styles.heroStatus}>Active</Text>}
+      <View style={styles.pageBody}>
+        {renewals.map((renewal, index) => {
+          const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Jamaica',
+            year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+          const early = /^\d{4}-\d{2}-\d{2}$/.test(renewal.renewalDate) && renewal.renewalDate > today;
+          const amount = 'J$' + (renewal.amountCents / 100).toLocaleString('en-JM', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          return (
+            <View key={renewal.subscriptionId} style={[styles.renewalPanel, index === 0 && styles.firstRenewal]}>
+              <View style={styles.renewalBody}>
+                <View style={styles.renewalHeader}>
+                  <Text style={styles.renewalLabel}>Your subscription</Text>
+                  <View style={styles.renewalRow}>
+                    <Text accessibilityRole="header" style={[styles.title, styles.onRenewal, styles.renewalName]}>{renewal.serviceName}</Text>
+                    {activeService?.serviceName === renewal.serviceName && <Text style={styles.heroStatus}>Active</Text>}
+                  </View>
                 </View>
+                <View style={styles.renewalRow}>
+                  <Text style={styles.renewalAmount}>{amount}</Text>
+                  <Text style={styles.onRenewal}>Renews {formatDate(renewal.renewalDate)}</Text>
+                </View>
+                {early && <Text style={styles.upcoming}>No payment due yet</Text>}
+                <SlideToConfirm muted={early} busy={paying}
+                  label={early ? 'Slide to renew early' : 'Slide to pay renewal'}
+                  confirmationTitle={early ? 'Renew early?' : 'Pay renewal?'}
+                  confirmationMessage="Continue to Scotia to pay for your IPTV renewal."
+                  onConfirm={() => void payRenewal(renewal.subscriptionId)} />
+                <CheckoutPaymentMethods amount={amount} />
               </View>
-              <View style={styles.renewalRow}>
-                <Text style={styles.renewalAmount}>{amount}</Text>
-                <Text style={styles.onRenewal}>Renews {formatDate(renewal.renewalDate)}</Text>
-              </View>
-              {early && <Text style={styles.upcoming}>No payment due yet</Text>}
-              <SlideToConfirm muted={early} busy={paying}
-                label={early ? 'Slide to renew early' : 'Slide to pay renewal'}
-                confirmationTitle={early ? 'Renew early?' : 'Pay renewal?'}
-                confirmationMessage="Continue to Scotia to pay for your IPTV renewal."
-                onConfirm={() => void payRenewal(renewal.subscriptionId)} />
-              <CheckoutPaymentMethods amount={amount} />
             </View>
-          </View>
-        );
-      })}
-      {renewalError ? <Text accessibilityLiveRegion="polite" style={styles.walletNote}>{renewalError}</Text> : null}
-      <Disclosure label="Change package" expanded={expanded === 'package'} toggle={() => toggle('package')}>
-        <IptvUpgrade onActivated={() => { void load(); void loadRenewals(); }} />
-      </Disclosure>
-      <Disclosure label="Channel lineup" expanded={expanded === 'lineup'} toggle={() => toggle('lineup')}>
-        <IptvChannelLineup />
-      </Disclosure>
-      {state ===
-      'loading' ? (
-        <Card>
-          <View
-            style={
-              styles.state
-            }
-          >
-            <ActivityIndicator />
-
-            <Text
+          );
+        })}
+        {renewalError ? <Text accessibilityLiveRegion="polite" style={styles.walletNote}>{renewalError}</Text> : null}
+        <Disclosure label="Change package" expanded={expanded === 'package'} toggle={() => toggle('package')}>
+          <IptvUpgrade onActivated={() => { void load(); void loadRenewals(); }} />
+        </Disclosure>
+        <Disclosure label="Channel lineup" expanded={expanded === 'lineup'} toggle={() => toggle('lineup')}>
+          <IptvChannelLineup />
+        </Disclosure>
+        {state ===
+        'loading' ? (
+          <Card>
+            <View
               style={
-                styles.stateTitle
+                styles.state
               }
             >
-              Loading your IPTV
-            </Text>
-          </View>
-        </Card>
-      ) : null}
+              <ActivityIndicator />
 
-      {state ===
-      'error' ? (
-        <Card>
-          <View
-            style={
-              styles.state
-            }
-          >
-            <Text
-              style={
-                styles.stateTitle
-              }
-            >
-              IPTV unavailable
-            </Text>
-
-            <Text
-              style={
-                styles.helper
-              }
-            >
-              We could not load
-              your IPTV service
-              information.
-            </Text>
-
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => {
-                void load();
-              }}
-              style={
-                styles.retry
-              }
-            >
               <Text
                 style={
-                  styles.retryText
+                  styles.stateTitle
                 }
               >
-                Try again
+                Loading your IPTV
               </Text>
-            </Pressable>
-          </View>
-        </Card>
-      ) : null}
+            </View>
+          </Card>
+        ) : null}
 
-      {state ===
-        'ready' &&
-      services.length === 0 ? (
-        <View
-          style={
-            styles.empty
-          }
-        >
+        {state ===
+        'error' ? (
           <Card>
             <View
               style={
@@ -497,7 +445,7 @@ export default function IptvScreen() {
                   styles.stateTitle
                 }
               >
-                No IPTV subscription yet
+                IPTV unavailable
               </Text>
 
               <Text
@@ -505,40 +453,95 @@ export default function IptvScreen() {
                   styles.helper
                 }
               >
-                Explore VoLTE Mobile
-                IPTV packages and get
-                connected.
+                We could not load
+                your IPTV service
+                information.
               </Text>
+
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                  void load();
+                }}
+                style={
+                  styles.retry
+                }
+              >
+                <Text
+                  style={
+                    styles.retryText
+                  }
+                >
+                  Try again
+                </Text>
+              </Pressable>
             </View>
           </Card>
+        ) : null}
 
-          <Button
-            label="Explore IPTV"
-            onPress={() => {
-              void Linking.openURL(
-                SHOP_URL,
-              );
-            }}
-          />
-        </View>
-      ) : null}
+        {state ===
+          'ready' &&
+        services.length === 0 ? (
+          <View
+            style={
+              styles.empty
+            }
+          >
+            <Card>
+              <View
+                style={
+                  styles.state
+                }
+              >
+                <Text
+                  style={
+                    styles.stateTitle
+                  }
+                >
+                  No IPTV subscription yet
+                </Text>
 
-      {state === 'ready' && services.length > 0 && (
-        <Disclosure label="Subscription details" expanded={expanded === 'details'} toggle={() => toggle('details')}>
-          <View style={styles.list}>
-            {services.map((service) => <IptvCard key={service.id} service={service} />)}
+                <Text
+                  style={
+                    styles.helper
+                  }
+                >
+                  Explore VoLTE Mobile
+                  IPTV packages and get
+                  connected.
+                </Text>
+              </View>
+            </Card>
+
+            <Button
+              label="Explore IPTV"
+              onPress={() => {
+                void Linking.openURL(
+                  SHOP_URL,
+                );
+              }}
+            />
           </View>
-        </Disclosure>
-      )}
+        ) : null}
+
+        {state === 'ready' && services.length > 0 && (
+          <Disclosure label="Subscription details" expanded={expanded === 'details'} toggle={() => toggle('details')}>
+            <View style={styles.list}>
+              {services.map((service) => <IptvCard key={service.id} service={service} />)}
+            </View>
+          </Disclosure>
+        )}
+      </View>
     </ShellScreen>
   );
 }
 
 const styles =
   StyleSheet.create({
-    hero: { height: 210, borderRadius: 20, backgroundColor: '#151217', overflow: 'hidden' },
-    heroFade: { position: 'absolute', bottom: 0, width: '100%', height: 130 },
-    heroContent: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#15121780', padding: 8 },
+    hero: { height: 224, backgroundColor: '#151217', overflow: 'hidden' },
+    pageBody: { width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 16, gap: 12 },
+    heroFade: { position: 'absolute', bottom: 0, width: '100%', height: 155, tintColor: '#151217' },
+    heroContent: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#15121750', paddingHorizontal: 16, paddingVertical: 8 },
     back: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#29232D', alignItems: 'center', justifyContent: 'center' },
     backSpacer: { width: 44 },
     backText: { color: '#FFF', fontSize: 28 },
