@@ -1,3 +1,4 @@
+import { CheckoutPaymentMethods } from '@/components/ui/checkout-payment-methods';
 import { StatusBar } from 'expo-status-bar';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SlideToConfirm } from '@/components/ui/slide-to-confirm';
@@ -376,6 +377,7 @@ export default function IptvScreen() {
         const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Jamaica',
           year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
         const early = /^\d{4}-\d{2}-\d{2}$/.test(renewal.renewalDate) && renewal.renewalDate > today;
+        const amount = 'J$' + (renewal.amountCents / 100).toLocaleString('en-JM', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
         return (
           <View key={renewal.subscriptionId} style={[styles.renewalPanel, index === 0 && styles.firstRenewal]}>
             <View style={styles.renewalBody}>
@@ -387,7 +389,7 @@ export default function IptvScreen() {
                 </View>
               </View>
               <View style={styles.renewalRow}>
-                <Text style={styles.renewalAmount}>J${(renewal.amountCents / 100).toLocaleString('en-JM', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Text>
+                <Text style={styles.renewalAmount}>{amount}</Text>
                 <Text style={styles.onRenewal}>Renews {formatDate(renewal.renewalDate)}</Text>
               </View>
               {early && <Text style={styles.upcoming}>No payment due yet</Text>}
@@ -396,8 +398,7 @@ export default function IptvScreen() {
                 confirmationTitle={early ? 'Renew early?' : 'Pay renewal?'}
                 confirmationMessage="Continue to Scotia to pay for your IPTV renewal."
                 onConfirm={() => void payRenewal(renewal.subscriptionId)} />
-              <Text style={styles.paymentNote}>Credit card via Scotia</Text>
-              <Text style={styles.walletNote}>Apple Pay, Google Pay and PayPal unavailable</Text>
+              <CheckoutPaymentMethods amount={amount} />
             </View>
           </View>
         );
@@ -553,7 +554,6 @@ const styles =
     renewalHeader: { gap: 4 },
     renewalLabel: { color: '#F9D7E8', fontSize: 13, fontWeight: '600' },
     upcoming: { color: '#F9D7E8' },
-    paymentNote: { color: '#FFF', textAlign: 'center', fontSize: 14 },
     walletNote: { color: '#F9D7E8', textAlign: 'center', fontSize: 12 },
     disclosure: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#574653' },
     disclosureRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 8 },

@@ -1,3 +1,4 @@
+import { CheckoutPaymentMethods } from '@/components/ui/checkout-payment-methods';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
@@ -197,6 +198,7 @@ export function IptvUpgrade({ onActivated }: { onActivated: () => void }) {
               </ScrollView>
             </View>
             <Text style={styles.planDetail}>Sliding accepts the agreement and continues to Scotia for payment.</Text>
+            <CheckoutPaymentMethods />
             <SlideToConfirm label="Slide to accept" busy={busy}
               confirmationTitle="Accept the IPTV agreement?"
               confirmationMessage="Accept the agreement and continue to Scotia for payment."
