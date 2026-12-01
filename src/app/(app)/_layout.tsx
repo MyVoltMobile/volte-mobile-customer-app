@@ -1,3 +1,6 @@
+import { useEffect } from 'react';
+import { SymbolView, type SymbolViewProps } from 'expo-symbols';
+import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { CustomerNotificationAlerts } from '@/lib/customer/customer-notifications';
 import {
   Redirect,
@@ -7,6 +10,7 @@ import {
 import {
   ActivityIndicator,
   Text,
+  StyleSheet,
   View,
   type ColorValue,
 } from 'react-native';
@@ -21,26 +25,34 @@ import {
 
 import { BiometricGate } from '@/lib/auth/biometric-unlock';
 
-function TabGlyph({
-  glyph,
-  color,
-}: {
-  glyph: string;
+function TabIcon({ name, color, focused }: {
+  name: SymbolViewProps['name'];
   color: ColorValue;
+  focused: boolean;
 }) {
+  const scale = useSharedValue(focused ? 1.12 : 1);
+
+  useEffect(() => {
+    scale.value = withSpring(focused ? 1.12 : 1, {
+      damping: 16, stiffness: 240, reduceMotion: ReduceMotion.System,
+    });
+  }, [focused, scale]);
+
+  const motion = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+
   return (
-    <Text
-      style={{
-        color,
-        fontSize: 18,
-        lineHeight: 21,
-        fontWeight: '600',
-      }}
-    >
-      {glyph}
-    </Text>
+    <View style={[styles.iconPill, focused && styles.selected]} importantForAccessibility="no-hide-descendants">
+      <Animated.View style={motion}>
+        <SymbolView name={name} size={21} tintColor={color} />
+      </Animated.View>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  iconPill: { width: 38, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  selected: { backgroundColor: '#F9E7F1' },
+});
 
 export default function CustomerAppLayout() {
   const {
@@ -52,12 +64,6 @@ export default function CustomerAppLayout() {
 
   const insets =
     useSafeAreaInsets();
-
-  const bottomInset =
-    Math.max(
-      insets.bottom,
-      14,
-    );
 
   if (
     status === 'loading'
@@ -97,6 +103,7 @@ export default function CustomerAppLayout() {
     <CustomerNotificationAlerts />
     <Tabs
       initialRouteName="home"
+      safeAreaInsets={{ bottom: 0 }}
       screenOptions={{
         headerShown: false,
 
@@ -110,41 +117,20 @@ export default function CustomerAppLayout() {
           true,
 
         tabBarStyle: {
-          height:
-            60 +
-            bottomInset,
-
-          minHeight:
-            60 +
-            bottomInset,
-
-          paddingTop: 7,
-
-          paddingBottom:
-            bottomInset,
-
-          backgroundColor:
-            '#FFFFFF',
-
-          borderTopWidth: 0,
-
-          borderTopLeftRadius: 22,
-
-          borderTopRightRadius: 22,
-
-          shadowColor:
-            '#000000',
-
-          shadowOffset: {
-            width: 0,
-            height: -5,
-          },
-
-          shadowOpacity: 0.05,
-
-          shadowRadius: 14,
-
-          elevation: 8,
+          height: 62,
+          marginHorizontal: 12,
+          marginBottom: Math.max(insets.bottom, 8) + 4,
+          paddingTop: 5,
+          paddingBottom: 5,
+          backgroundColor: '#FFFFFF',
+          borderWidth: StyleSheet.hairlineWidth,
+          borderColor: '#E7DFE5',
+          borderRadius: 30,
+          shadowColor: '#241620',
+          shadowOffset: { width: 0, height: 4 },
+          shadowOpacity: 0.10,
+          shadowRadius: 10,
+          elevation: 6,
         },
 
         tabBarItemStyle: {
@@ -164,15 +150,8 @@ export default function CustomerAppLayout() {
         options={{
           title: 'Home',
 
-          tabBarIcon: ({
-            color,
-          }) => (
-            <TabGlyph
-              glyph="⌂"
-              color={
-                color
-              }
-            />
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon name={{ ios: "house", android: "home", web: "home" }} color={color} focused={focused} />
           ),
         }}
       />
@@ -183,15 +162,8 @@ export default function CustomerAppLayout() {
           title:
             'Services',
 
-          tabBarIcon: ({
-            color,
-          }) => (
-            <TabGlyph
-              glyph="▦"
-              color={
-                color
-              }
-            />
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon name={{ ios: "square.grid.2x2", android: "grid_view", web: "grid_view" }} color={color} focused={focused} />
           ),
         }}
       />
@@ -202,15 +174,8 @@ export default function CustomerAppLayout() {
           title:
             'Finance',
 
-          tabBarIcon: ({
-            color,
-          }) => (
-            <TabGlyph
-              glyph="$"
-              color={
-                color
-              }
-            />
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon name={{ ios: "creditcard", android: "account_balance_wallet", web: "account_balance_wallet" }} color={color} focused={focused} />
           ),
         }}
       />
@@ -221,15 +186,8 @@ export default function CustomerAppLayout() {
           title:
             'Rewards',
 
-          tabBarIcon: ({
-            color,
-          }) => (
-            <TabGlyph
-              glyph="✦"
-              color={
-                color
-              }
-            />
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon name={{ ios: "gift", android: "redeem", web: "redeem" }} color={color} focused={focused} />
           ),
         }}
       />
@@ -240,15 +198,8 @@ export default function CustomerAppLayout() {
           title:
             'More',
 
-          tabBarIcon: ({
-            color,
-          }) => (
-            <TabGlyph
-              glyph="☰"
-              color={
-                color
-              }
-            />
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon name={{ ios: "line.3.horizontal", android: "menu", web: "menu" }} color={color} focused={focused} />
           ),
         }}
       />
