@@ -20,6 +20,8 @@ export default function ServicesScreen() {
     <ShellScreen appearance="edge">
       <View style={styles.hero}>
         <Image {...hero} style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} />
+        <Image source={require('../../../assets/images/services-photo-fade.png')}
+          accessible={false} pointerEvents="none" contentFit="fill" style={styles.fade} />
         <View style={styles.caption}>
           <Text accessibilityRole="header" style={styles.title}>Global eSIM</Text>
           <Text style={styles.subtitle}>Travel data for your next trip.</Text>
@@ -48,7 +50,8 @@ export default function ServicesScreen() {
 
 const styles = StyleSheet.create({
   hero: { minHeight: 390, backgroundColor: '#151217', justifyContent: 'flex-end' },
-  caption: { padding: Spacing.xl, gap: Spacing.sm, alignItems: 'flex-start', backgroundColor: '#151217D9' },
+  fade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '72%' },
+  caption: { padding: Spacing.xl, gap: Spacing.sm, alignItems: 'flex-start' },
   title: { color: '#FFF', fontSize: 28, fontWeight: '600' },
   subtitle: { color: '#FFF', fontSize: 15 },
   panel: { padding: Spacing.lg, gap: Spacing.lg, backgroundColor: '#FFF', borderTopLeftRadius: Radius.xl, borderTopRightRadius: Radius.xl, marginTop: -10 },
