@@ -544,7 +544,7 @@ const styles =
     backText: { color: '#FFF', fontSize: 28 },
     heroTitle: { color: '#FFF', fontSize: 18, fontWeight: '600' },
     heroStatus: { color: '#21563F', backgroundColor: '#E2F1E8', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, fontWeight: '600' },
-    renewalPanel: { backgroundColor: '#71234A', borderRadius: 24, padding: 16, gap: 10 },
+    renewalPanel: { backgroundColor: Colors.brand.secondary, borderRadius: 24, padding: 16, gap: 10 },
     renewalBody: { gap: 10 },
     firstRenewal: { marginTop: -28 },
     renewalRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 10, rowGap: 4 },
