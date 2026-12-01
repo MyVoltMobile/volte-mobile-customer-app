@@ -21,6 +21,7 @@ type ShellScreenProps = {
   header?: ReactNode;
   children?: ReactNode;
   scroll?: boolean;
+  appearance?: 'light' | 'dark' | 'edge';
   headerVariant?: 'plain' | 'feature';
   headerAlign?: 'left' | 'center';
 };
@@ -32,11 +33,12 @@ export function ShellScreen({
   header,
   children,
   scroll = true,
+  appearance = 'light',
   headerVariant = 'plain',
   headerAlign = 'left',
 }: ShellScreenProps) {
   const content = (
-    <View style={styles.content}>
+    <View style={[styles.content, appearance === 'edge' && styles.edgeContent]}>
       <View
         style={[
           styles.header,
@@ -92,10 +94,10 @@ export function ShellScreen({
   );
 
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={[styles.safeArea, appearance === 'dark' && styles.dark]}>
       {scroll ? (
         <ScrollView
-          contentContainerStyle={styles.scrollContent}
+          contentContainerStyle={[styles.scrollContent, appearance === 'edge' && styles.edgeSpacing]}
           keyboardShouldPersistTaps="handled"
         >
           {content}
@@ -110,6 +112,9 @@ export function ShellScreen({
 }
 
 const styles = StyleSheet.create({
+  dark: { backgroundColor: '#151217' },
+  edgeSpacing: { paddingHorizontal: 0, paddingTop: 0 },
+  edgeContent: { gap: 0 },
   safeArea: {
     flex: 1,
     backgroundColor: Colors.background.app,
@@ -152,7 +157,7 @@ const styles = StyleSheet.create({
     color: Colors.text.inverse,
     fontSize: Typography.size.display,
     lineHeight: Typography.lineHeight.display,
-    fontWeight: '800',
+    fontWeight: '600',
     letterSpacing: -0.8,
   },
 

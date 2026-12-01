@@ -7,7 +7,7 @@ import {
 } from 'react';
 
 import { Image } from 'expo-image';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 
 import {
   ActivityIndicator,
@@ -219,17 +219,28 @@ function EsimCard({
           </View>
         </View>
 
+        <View style={styles.usage}>
+          <View style={styles.usageRing}>
+            <Text style={styles.usageTitle}>Usage unavailable</Text>
+          </View>
+          <View style={styles.usageValues}>
+            <Text style={styles.usageLabel}>Data used · —</Text>
+            <Text style={styles.usageLabel}>Data left · —</Text>
+          </View>
+        </View>
+
         <View
           style={
             styles.details
           }
         >
           <DetailRow
-            label="Data"
+            label="Plan allowance"
             value={
               esim.dataAllowance
             }
           />
+
 
           <DetailRow
             label="Validity"
@@ -338,7 +349,11 @@ const destinations = [
 
 export default function EsimScreen() {
   const router = useRouter();
+  const { section: requestedSection } = useLocalSearchParams<{ section?: string }>();
   const [section, setSection] = useState<(typeof sections)[number]['id'] | null>(null);
+  useEffect(() => {
+    if (requestedSection === 'owned' || requestedSection === 'purchase') setSection(requestedSection);
+  }, [requestedSection]);
   const hero = useEsimHero();
   const [slideWidth, setSlideWidth] = useState(0);
   const [featured, setFeatured] = useState<(typeof destinations)[number] | null>(null);
@@ -615,6 +630,11 @@ export default function EsimScreen() {
 
 const styles =
   StyleSheet.create({
+  usage: { alignItems: 'center', gap: 12, paddingVertical: 12 },
+  usageRing: { width: 160, minHeight: 160, padding: 12, borderRadius: 80, borderWidth: 8, borderColor: '#F4DCE9', justifyContent: 'center' },
+  usageTitle: { color: Colors.text.primary, fontWeight: '600', textAlign: 'center' },
+  usageValues: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 16 },
+  usageLabel: { color: Colors.text.secondary, fontSize: 14 },
   hero: { borderRadius: 26, overflow: 'hidden', backgroundColor: '#e5eef0' },
   heroImage: { width: '100%', aspectRatio: 1.06 },
   heroCaption: { backgroundColor: '#fff', paddingHorizontal: 20, paddingVertical: 17, gap: 4 },

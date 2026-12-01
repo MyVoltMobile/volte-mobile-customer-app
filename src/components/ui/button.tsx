@@ -87,8 +87,8 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: 52,
-    borderRadius: Radius.md,
+    minHeight: 48,
+    borderRadius: Radius.pill,
     paddingHorizontal: Spacing.lg,
     alignItems: 'center',
     justifyContent: 'center',
@@ -132,9 +132,11 @@ const styles = StyleSheet.create({
   },
 
   label: {
-    fontSize: Typography.size.body,
+    flexShrink: 1,
+    textAlign: 'center',
+    fontSize: Typography.size.bodySmall,
     lineHeight: Typography.lineHeight.body,
-    fontWeight: '700',
+    fontWeight: '600',
   },
 
   primaryLabel: {

@@ -4,82 +4,54 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useEsimHero } from '@/lib/customer/use-esim-hero';
 import { ShellScreen } from '@/components/shell/shell-screen';
-import { Colors, Radius, Spacing, Typography } from '@/theme/tokens';
-
-const services = [
-  { title: 'My Devices', description: 'View devices linked to your account.', route: '/devices' },
-  { title: 'My IPTV', description: 'Manage your package, renewal and channel lineup.', route: '/iptv' },
-] as const;
+import { Button } from '@/components/ui/button';
+import { Colors, Radius, Spacing } from '@/theme/tokens';
 
 export default function ServicesScreen() {
   const router = useRouter();
   const hero = useEsimHero();
+  const shortcuts = [
+    { label: 'My eSIMs', open: () => router.navigate({ pathname: '/esim', params: { section: 'owned' } }) },
+    { label: 'My Devices', open: () => router.navigate('/devices') },
+    { label: 'My IPTV', open: () => router.navigate('/iptv') },
+  ];
 
   return (
-    <ShellScreen title="Services">
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => router.navigate('/esim')}
-        style={({ pressed }) => [styles.feature, pressed && styles.pressed]}
-      >
-        <Image
-          {...hero}
-          style={styles.photo}
-          contentFit="cover"
-          contentPosition="top"
-          accessible={false}
-        />
-        <View style={styles.featureBody}>
-          <View style={styles.copy}>
-            <Text style={styles.featureTitle}>Global eSIM</Text>
-            <Text style={styles.featureDescription}>Shop travel data or manage your plans.</Text>
-          </View>
-          <Text accessible={false} style={styles.featureArrow}>→</Text>
+    <ShellScreen appearance="edge">
+      <View style={styles.hero}>
+        <Image {...hero} style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} />
+        <View style={styles.caption}>
+          <Text accessibilityRole="header" style={styles.title}>Global eSIM</Text>
+          <Text style={styles.subtitle}>Travel data for your next trip.</Text>
+          <Button label="Explore plans" onPress={() => router.navigate({ pathname: '/esim', params: { section: 'purchase' } })} />
         </View>
-      </Pressable>
-
-      <View style={styles.list}>
-        {services.map(({ title, description, route }) => (
-          <Pressable
-            key={route}
-            accessibilityRole="button"
-            onPress={() => router.navigate(route)}
-            style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
-          >
-            <View style={styles.copy}>
-              <Text style={styles.rowTitle}>{title}</Text>
-              <Text style={styles.description}>{description}</Text>
-            </View>
-            <Text accessible={false} style={styles.arrow}>›</Text>
-          </Pressable>
-        ))}
+      </View>
+      <View style={styles.panel}>
+        <Text accessibilityRole="header" style={styles.heading}>Manage services</Text>
+        <View style={styles.shortcuts}>
+          {shortcuts.map(({ label, open }) => (
+            <Pressable key={label} accessibilityRole="button" onPress={open}
+              style={({ pressed }) => [styles.tile, pressed && styles.pressed]}>
+              <Text style={styles.tileText}>{label}</Text>
+            </Pressable>
+          ))}
+        </View>
+        <Button variant="secondary" label="Channel lineup"
+          onPress={() => router.navigate({ pathname: '/iptv', params: { section: 'lineup' } })} />
       </View>
     </ShellScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  feature: { borderRadius: Radius.xl, overflow: 'hidden', backgroundColor: '#17121D' },
-  pressed: { opacity: 0.85 },
-  photo: { width: '100%', aspectRatio: 2.15 },
-  featureBody: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, padding: Spacing.lg },
-  featureTitle: { color: Colors.text.inverse, fontSize: 26, fontWeight: '800', letterSpacing: -0.6 },
-  featureDescription: { color: '#E3DAE8', fontSize: Typography.size.bodySmall, lineHeight: 20 },
-  featureArrow: { color: '#F3AFD0', fontSize: 24 },
-  list: { gap: Spacing.sm },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.md,
-    padding: Spacing.lg,
-    borderRadius: Radius.lg,
-    backgroundColor: Colors.background.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.border.default,
-  },
-  rowPressed: { backgroundColor: Colors.background.subtle },
-  copy: { flex: 1, gap: Spacing.xs },
-  rowTitle: { color: Colors.text.primary, fontSize: Typography.size.titleSmall, fontWeight: '700' },
-  description: { color: Colors.text.secondary, fontSize: Typography.size.bodySmall, lineHeight: 20 },
-  arrow: { color: Colors.brand.secondary, fontSize: 26 },
+  hero: { minHeight: 390, backgroundColor: '#151217', justifyContent: 'flex-end' },
+  caption: { padding: Spacing.xl, gap: Spacing.sm, alignItems: 'flex-start', backgroundColor: '#151217D9' },
+  title: { color: '#FFF', fontSize: 28, fontWeight: '600' },
+  subtitle: { color: '#FFF', fontSize: 15 },
+  panel: { padding: Spacing.lg, gap: Spacing.lg, backgroundColor: '#FFF', borderTopLeftRadius: Radius.xl, borderTopRightRadius: Radius.xl, marginTop: -10 },
+  heading: { color: Colors.text.primary, fontSize: 20, fontWeight: '600' },
+  shortcuts: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
+  tile: { flex: 1, minWidth: 84, minHeight: 54, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.md, padding: Spacing.sm, backgroundColor: '#F8EDF3' },
+  tileText: { textAlign: 'center', color: Colors.text.primary, fontWeight: '600', fontSize: 14 },
+  pressed: { opacity: 0.7 },
 });

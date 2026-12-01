@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { ActivityIndicator, Modal, Platform, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Image } from 'expo-image';
 import { WebView } from 'react-native-webview';
 import * as WebBrowser from 'expo-web-browser';
 
@@ -24,7 +25,6 @@ function countryName(code: string) {
 export default function DestinationGuide() {
   const router = useRouter();
   const { esimId } = useLocalSearchParams<{ esimId?: string }>();
-  const [planName, setPlanName] = useState<string | null>(null);
   const [countries, setCountries] = useState<string[]>([]);
   const [selected, setSelected] = useState<string>();
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -47,7 +47,6 @@ export default function DestinationGuide() {
       const matchingPlan = esimId ? esims.find((esim) => esim.id === esimId) : undefined;
       const plans = esimId ? (matchingPlan ? [matchingPlan] : []) : esims;
       const available = [...new Set(plans.flatMap(esimDestinationCodes))];
-      setPlanName(matchingPlan?.planName ?? null);
       setCountries(available);
       const tripCode = matchingPlan?.tripDestinationCode;
       setSelected(tripCode && available.includes(tripCode)
@@ -74,12 +73,20 @@ export default function DestinationGuide() {
   }
 
   return (
-    <ShellScreen header={
+    <ShellScreen appearance="edge">
       <View style={styles.hero}>
-        <Text accessibilityRole="header" style={styles.title}>Destination Guide</Text>
-        <Text style={styles.subtitle}>{state === 'ready' && planName ? planName : 'Explore the countries covered by your eSIMs.'}</Text>
+        {state === 'ready' && selected === 'US' && (
+          <Image source={require('../../../assets/images/destination-us.jpg')}
+            style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} />
+        )}
+        <View style={styles.coverCopy}>
+          <Text style={styles.subtitle}>Destination Guide</Text>
+          <Text accessibilityRole="header" style={styles.title}>{state === 'ready' && selected ? countryName(selected) : 'Where are you headed?'}</Text>
+          <Text style={styles.subtitle}>{state === 'ready' && selected ? 'Covered by your eSIM' : 'Explore countries covered by your eSIMs.'}</Text>
+          {state === 'ready' && selected && <Button variant="secondary" label="Explore destination" onPress={() => void openGuide()} />}
+        </View>
       </View>
-    }>
+      <View style={styles.controls}>
       {state === 'loading' && <ActivityIndicator accessibilityLabel="Loading eSIM destinations" />}
       {state === 'error' && (
         <Card>
@@ -109,7 +116,7 @@ export default function DestinationGuide() {
           </View>
         </Card>
       )}
-      {state === 'ready' && (selected || (!esimId && countries.length === 0)) && (
+      {state === 'ready' && !esimId && countries.length === 0 && (
         <Card>
           <View style={styles.section}>
             <Text accessibilityRole="header" style={styles.heading}>
@@ -121,6 +128,8 @@ export default function DestinationGuide() {
           </View>
         </Card>
       )}
+      {mapError && !open && selected && <Text accessibilityLiveRegion="polite" style={styles.body}>The guide could not be opened.</Text>}
+      </View>
       {Platform.OS !== 'web' && open && (
         <Modal visible animationType="slide" onRequestClose={() => setOpen(false)}>
           <SafeAreaView style={styles.modal}>
@@ -156,8 +165,10 @@ export default function DestinationGuide() {
 const styles = StyleSheet.create({
   modal: { flex: 1, backgroundColor: Colors.background.surface },
   modalBar: { padding: Spacing.md, gap: Spacing.sm },
-  hero: { backgroundColor: '#17121D', padding: Spacing.xl, borderRadius: Radius.xl, gap: Spacing.sm },
-  title: { color: Colors.text.inverse, fontSize: Typography.size.display, fontWeight: '800' },
+  controls: { padding: Spacing.lg, gap: Spacing.md },
+  coverCopy: { backgroundColor: '#151217DD', padding: Spacing.xl, gap: Spacing.sm, alignItems: 'center' },
+  hero: { minHeight: 420, justifyContent: 'flex-end', backgroundColor: '#151217' },
+  title: { color: Colors.text.inverse, fontSize: 30, fontWeight: '600', textAlign: 'center' },
   subtitle: { color: '#E3DAE8', fontSize: Typography.size.body, lineHeight: Typography.lineHeight.body },
   section: { gap: Spacing.md },
   heading: { color: Colors.text.primary, fontSize: Typography.size.titleSmall, fontWeight: '700' },

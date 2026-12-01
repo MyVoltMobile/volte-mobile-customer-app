@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
   sheet: { flex: 1, backgroundColor: '#F3F4F7', paddingHorizontal: 20, paddingVertical: 12, gap: 12 },
   header: { backgroundColor: '#17121D', borderRadius: 20, padding: 18, gap: 5 },
   plan: { color: '#F3AFD0', fontSize: 14, fontWeight: '700' },
-  heading: { color: '#FFFFFF', fontSize: 30, fontWeight: '800', letterSpacing: -0.7 },
+  heading: { color: '#FFFFFF', fontSize: 25, fontWeight: '600', letterSpacing: -0.7 },
   channelCount: { color: '#E3DAE8', fontSize: 14 },
   description: { color: '#585C69', fontSize: 14 },
   input: { minHeight: 48, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1,

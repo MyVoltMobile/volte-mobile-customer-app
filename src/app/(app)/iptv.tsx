@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from 'expo-router';
 import { CheckoutPaymentMethods } from '@/components/ui/checkout-payment-methods';
 import { SlideToConfirm } from '@/components/ui/slide-to-confirm';
 import { IptvUpgrade } from '@/components/ui/iptv-upgrade';
@@ -224,6 +225,7 @@ function IptvCard({
 }
 
 export default function IptvScreen() {
+  const { section } = useLocalSearchParams<{ section?: string }>();
   const [
     services,
     setServices,
@@ -328,10 +330,10 @@ export default function IptvScreen() {
     : undefined;
 
   return (
-    <ShellScreen header={
+    <ShellScreen appearance="dark" header={
       <View style={styles.hero}>
         <Image
-          source={require('../../../assets/iptv/family-tv.jpg')}
+          source={require('../../../assets/iptv/watch-at-home.jpg')}
           style={styles.heroPhoto}
           resizeMode="cover"
           accessible={false}
@@ -348,19 +350,20 @@ export default function IptvScreen() {
         </View>
       </View>
     }>
+      {section === 'lineup' && <IptvChannelLineup />}
       {renewals.map((renewal) => {
         const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Jamaica',
           year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
         const early = /^\d{4}-\d{2}-\d{2}$/.test(renewal.renewalDate) && renewal.renewalDate > today;
         return (
-          <Card key={renewal.subscriptionId}>
+          <View key={renewal.subscriptionId} style={styles.renewalPanel}>
             <View style={styles.card}>
               <View style={styles.renewalHeader}>
                 <Text style={styles.renewalLabel}>Subscription renewal</Text>
                 <Text accessibilityRole="header" style={styles.title}>{renewal.serviceName}</Text>
               </View>
               {early ? <Text style={styles.upcoming}>Upcoming · No payment due yet</Text> : null}
-              <Detail label="Renewal amount" value={`J$${(renewal.amountCents / 100).toFixed(2)}`} />
+              <Text style={styles.renewalAmount}>{`J$${(renewal.amountCents / 100).toFixed(2)}`}</Text>
               <Detail label="Next renewal" value={formatDate(renewal.renewalDate)} />
               <CheckoutPaymentMethods />
               <SlideToConfirm muted={early} busy={paying}
@@ -369,12 +372,12 @@ export default function IptvScreen() {
                 confirmationMessage="Continue to Scotia to pay for your IPTV renewal."
                 onConfirm={() => void payRenewal(renewal.subscriptionId)} />
             </View>
-          </Card>
+          </View>
         );
       })}
       {renewalError ? <Text accessibilityLiveRegion="polite" style={styles.helper}>{renewalError}</Text> : null}
       <IptvUpgrade onActivated={() => { void load(); void loadRenewals(); }} />
-      <IptvChannelLineup />
+      {section !== 'lineup' && <IptvChannelLineup />}
       {state ===
       'loading' ? (
         <Card>
@@ -521,7 +524,7 @@ const styles =
       backgroundColor: '#17121D',
       overflow: 'hidden',
     },
-    heroPhoto: { width: '100%', aspectRatio: 1.85 },
+    heroPhoto: { width: '100%', aspectRatio: 1.5 },
     heroContent: { padding: 20, gap: 6 },
     heroEyebrow: {
       color: '#F3AFD0',
@@ -530,7 +533,7 @@ const styles =
       letterSpacing: 1.4,
       textTransform: 'uppercase',
     },
-    heroTitle: { color: '#FFFFFF', fontSize: 36, fontWeight: '800', letterSpacing: -1.4 },
+    heroTitle: { color: '#FFFFFF', fontSize: 26, fontWeight: '600', letterSpacing: -1.4 },
     heroPackage: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, rowGap: 6, marginTop: 6 },
     heroPlan: { color: '#F3EEF4', fontSize: 16, fontWeight: '600', flexShrink: 1 },
     heroStatus: {
@@ -541,6 +544,8 @@ const styles =
       borderRadius: 12,
       fontWeight: '700',
     },
+    renewalPanel: { backgroundColor: '#F9ECF3', borderRadius: 24, padding: 20 },
+    renewalAmount: { color: '#151217', fontSize: 28, fontWeight: '600' },
     renewalHeader: { gap: 4 },
     renewalLabel: { color: Colors.text.secondary, fontSize: 13, fontWeight: '600' },
     upcoming: { color: '#4e465a', fontWeight: '700' },

@@ -249,7 +249,8 @@ export default function OffersScreen() {
   }
 
   return (
-    <ShellScreen title="Your Offers" description="Personalized offers from VoLTE Mobile.">
+    <ShellScreen appearance={!loading && !loadError && !offers.length ? 'dark' : 'light'}
+      header={<Text accessibilityRole="header" style={[styles.pageTitle, !loading && !loadError && !offers.length && styles.emptyTitle]}>Your Offers</Text>}>
       <View style={styles.content}>
         {loading && <ActivityIndicator accessibilityLabel="Loading your offers" />}
         {!loading && !!loadError && <Card>
@@ -262,8 +263,11 @@ export default function OffersScreen() {
         {!loading && !loadError && (offers.length ? offers.map((offer) => (
           <OfferCard key={offer.id} offer={offer} busy={busy} submit={(suffix, body) => void submit(suffix, body)} />
         )) : <View style={styles.empty}>
+          <View accessible={false} importantForAccessibility="no-hide-descendants" style={styles.art}>
+            <View style={[styles.artCard, styles.artBack]} /><View style={[styles.artCard, styles.artFront]} />
+          </View>
           <Text accessibilityRole="header" style={styles.emptyTitle}>No offers available yet</Text>
-          <Text style={styles.emptyMessage}>Your personalized offers will appear here.</Text>
+          <Text style={styles.emptyMessage}>New offers will appear here.</Text>
         </View>)}
         <Button label="Explore VoLTE Mobile" onPress={() => void Linking.openURL('https://voltemobile.com/shop').catch(() => {})} />
       </View>
@@ -274,7 +278,12 @@ export default function OffersScreen() {
 const styles = StyleSheet.create({
   content: { gap: Spacing.md },
   option: { gap: Spacing.sm, padding: Spacing.md, borderRadius: 14, backgroundColor: Colors.background.subtle },
-  empty: { gap: Spacing.sm, padding: Spacing.xl, backgroundColor: '#17121D', borderRadius: 24 },
+  pageTitle: { fontSize: 24, fontWeight: '600', color: Colors.text.primary },
+  empty: { gap: Spacing.sm, paddingVertical: Spacing.xxl, alignItems: 'center' },
+  art: { height: 204, width: '100%', alignItems: 'center', justifyContent: 'center' },
+  artCard: { width: '67%', maxWidth: 250, height: 120, borderRadius: 18 },
+  artBack: { position: 'absolute', backgroundColor: '#FFF', transform: [{ rotate: '-12deg' }, { translateY: 15 }] },
+  artFront: { backgroundColor: Colors.brand.secondary, transform: [{ rotate: '9deg' }, { translateY: -12 }] },
   emptyTitle: { color: Colors.text.inverse, fontSize: Typography.size.titleSmall, fontWeight: '800' },
   emptyMessage: { color: '#E3DAE8', fontSize: Typography.size.bodySmall },
   documentTypes: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },

@@ -1059,8 +1059,8 @@ const styles =
       paddingTop: 4,
       color:
         SURFACE,
-      fontSize: 28,
-      lineHeight: 34,
+      fontSize: 24,
+      lineHeight: 30,
       fontWeight:
         '700',
       letterSpacing:
@@ -1105,7 +1105,7 @@ const styles =
       paddingVertical: 8,
     },
     quickActionPressed: { backgroundColor: '#F6E9F0' },
-    quickActionLabel: { color: INK, fontSize: 14, fontWeight: '700' },
+    quickActionLabel: { color: INK, fontSize: 14, fontWeight: '600' },
     quickActionArrow: { color: MAGENTA, fontSize: 15 },
 
     heroCarousel: {
