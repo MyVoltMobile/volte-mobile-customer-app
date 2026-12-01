@@ -1,5 +1,5 @@
-import { useLocalSearchParams } from 'expo-router';
-import { CheckoutPaymentMethods } from '@/components/ui/checkout-payment-methods';
+import { StatusBar } from 'expo-status-bar';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { SlideToConfirm } from '@/components/ui/slide-to-confirm';
 import { IptvUpgrade } from '@/components/ui/iptv-upgrade';
 import { IptvChannelLineup } from '@/components/ui/iptv-channel-lineup';
@@ -224,8 +224,33 @@ function IptvCard({
   );
 }
 
+type IptvSection = 'package' | 'lineup' | 'details';
+
+function Disclosure({ label, expanded, toggle, children }: {
+  label: string;
+  expanded: boolean;
+  toggle: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <View style={styles.disclosure}>
+      <Pressable accessibilityRole="button" accessibilityState={{ expanded }} onPress={toggle} style={styles.disclosureRow}>
+        <Text style={styles.onRenewal}>{label}</Text>
+        <Text accessible={false} style={styles.disclosureIcon}>{expanded ? '⌄' : '›'}</Text>
+      </Pressable>
+      {expanded && children}
+    </View>
+  );
+}
+
 export default function IptvScreen() {
   const { section } = useLocalSearchParams<{ section?: string }>();
+  const router = useRouter();
+  const [expanded, setExpanded] = useState<IptvSection | null>(section === 'lineup' ? 'lineup' : null);
+  useEffect(() => {
+    setExpanded(section === 'lineup' ? 'lineup' : null);
+  }, [section]);
+  const toggle = (item: IptvSection) => setExpanded((current) => current === item ? null : item);
   const [
     services,
     setServices,
@@ -332,52 +357,58 @@ export default function IptvScreen() {
   return (
     <ShellScreen appearance="dark" header={
       <View style={styles.hero}>
-        <Image
-          source={require('../../../assets/iptv/watch-at-home.jpg')}
-          style={styles.heroPhoto}
-          resizeMode="cover"
-          accessible={false}
-        />
+        <StatusBar style="light" />
+        <Image source={require('../../../assets/iptv/watch-at-home.jpg')}
+          style={StyleSheet.absoluteFill} resizeMode="cover" accessible={false} />
+        <Image source={require('../../../assets/images/services-photo-fade.png')}
+          style={styles.heroFade} resizeMode="stretch" accessible={false} />
         <View style={styles.heroContent}>
-          <Text style={styles.heroEyebrow}>Entertainment</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel="Back" style={styles.back}
+            onPress={() => router.canGoBack() ? router.back() : router.navigate('/services')}>
+            <Text style={styles.backText}>‹</Text>
+          </Pressable>
           <Text accessibilityRole="header" style={styles.heroTitle}>My IPTV</Text>
-          {activeService ? (
-            <View style={styles.heroPackage}>
-              <Text style={styles.heroPlan}>{activeService.serviceName}</Text>
-              <Text style={styles.heroStatus}>Active</Text>
-            </View>
-          ) : null}
+          <View style={styles.backSpacer} />
         </View>
       </View>
     }>
-      {section === 'lineup' && <IptvChannelLineup />}
-      {renewals.map((renewal) => {
+      {renewals.map((renewal, index) => {
         const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Jamaica',
           year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
         const early = /^\d{4}-\d{2}-\d{2}$/.test(renewal.renewalDate) && renewal.renewalDate > today;
         return (
-          <View key={renewal.subscriptionId} style={styles.renewalPanel}>
-            <View style={styles.card}>
+          <View key={renewal.subscriptionId} style={[styles.renewalPanel, index === 0 && styles.firstRenewal]}>
+            <View style={styles.renewalBody}>
               <View style={styles.renewalHeader}>
-                <Text style={styles.renewalLabel}>Subscription renewal</Text>
-                <Text accessibilityRole="header" style={[styles.title, styles.onRenewal]}>{renewal.serviceName}</Text>
+                <Text style={styles.renewalLabel}>Your subscription</Text>
+                <View style={styles.renewalRow}>
+                  <Text accessibilityRole="header" style={[styles.title, styles.onRenewal, styles.renewalName]}>{renewal.serviceName}</Text>
+                  {activeService?.serviceName === renewal.serviceName && <Text style={styles.heroStatus}>Active</Text>}
+                </View>
               </View>
-              {early ? <Text style={styles.upcoming}>Upcoming · No payment due yet</Text> : null}
-              <Text style={styles.renewalAmount}>{`J$${(renewal.amountCents / 100).toFixed(2)}`}</Text>
-              <Text style={styles.onRenewal}>Renews {formatDate(renewal.renewalDate)}</Text>
-              <View style={styles.paymentSurface}><CheckoutPaymentMethods /></View>
+              <View style={styles.renewalRow}>
+                <Text style={styles.renewalAmount}>J${(renewal.amountCents / 100).toLocaleString('en-JM', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Text>
+                <Text style={styles.onRenewal}>Renews {formatDate(renewal.renewalDate)}</Text>
+              </View>
+              {early && <Text style={styles.upcoming}>No payment due yet</Text>}
               <SlideToConfirm muted={early} busy={paying}
                 label={early ? 'Slide to renew early' : 'Slide to pay renewal'}
                 confirmationTitle={early ? 'Renew early?' : 'Pay renewal?'}
                 confirmationMessage="Continue to Scotia to pay for your IPTV renewal."
                 onConfirm={() => void payRenewal(renewal.subscriptionId)} />
+              <Text style={styles.paymentNote}>Credit card via Scotia</Text>
+              <Text style={styles.walletNote}>Apple Pay, Google Pay and PayPal unavailable</Text>
             </View>
           </View>
         );
       })}
-      {renewalError ? <Text accessibilityLiveRegion="polite" style={styles.helper}>{renewalError}</Text> : null}
-      <IptvUpgrade onActivated={() => { void load(); void loadRenewals(); }} />
-      {section !== 'lineup' && <IptvChannelLineup />}
+      {renewalError ? <Text accessibilityLiveRegion="polite" style={styles.walletNote}>{renewalError}</Text> : null}
+      <Disclosure label="Change package" expanded={expanded === 'package'} toggle={() => toggle('package')}>
+        <IptvUpgrade onActivated={() => { void load(); void loadRenewals(); }} />
+      </Disclosure>
+      <Disclosure label="Channel lineup" expanded={expanded === 'lineup'} toggle={() => toggle('lineup')}>
+        <IptvChannelLineup />
+      </Disclosure>
       {state ===
       'loading' ? (
         <Card>
@@ -491,66 +522,42 @@ export default function IptvScreen() {
         </View>
       ) : null}
 
-      {state ===
-        'ready' &&
-      services.length > 0 ? (
-        <View
-          style={
-            styles.list
-          }
-        >
-          {services.map(
-            (service) => (
-              <IptvCard
-                key={
-                  service.id
-                }
-                service={
-                  service
-                }
-              />
-            ),
-          )}
-        </View>
-      ) : null}
+      {state === 'ready' && services.length > 0 && (
+        <Disclosure label="Subscription details" expanded={expanded === 'details'} toggle={() => toggle('details')}>
+          <View style={styles.list}>
+            {services.map((service) => <IptvCard key={service.id} service={service} />)}
+          </View>
+        </Disclosure>
+      )}
     </ShellScreen>
   );
 }
 
 const styles =
   StyleSheet.create({
-    hero: {
-      borderRadius: 24,
-      backgroundColor: '#17121D',
-      overflow: 'hidden',
-    },
-    heroPhoto: { width: '100%', aspectRatio: 1.5 },
-    heroContent: { padding: 20, gap: 6 },
-    heroEyebrow: {
-      color: '#F3AFD0',
-      fontSize: 12,
-      fontWeight: '700',
-      letterSpacing: 1.4,
-      textTransform: 'uppercase',
-    },
-    heroTitle: { color: '#FFFFFF', fontSize: 26, fontWeight: '600', letterSpacing: -1.4 },
-    heroPackage: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 12, rowGap: 6, marginTop: 6 },
-    heroPlan: { color: '#F3EEF4', fontSize: 16, fontWeight: '600', flexShrink: 1 },
-    heroStatus: {
-      color: '#B6F3D2',
-      backgroundColor: '#244138',
-      paddingHorizontal: 10,
-      paddingVertical: 4,
-      borderRadius: 12,
-      fontWeight: '700',
-    },
-    renewalPanel: { backgroundColor: '#71234A', borderRadius: 24, padding: 20, marginTop: -22 },
-    renewalAmount: { color: '#FFF', fontSize: 28, fontWeight: '600' },
-    paymentSurface: { padding: 12, backgroundColor: '#FFF', borderRadius: 14 },
-    onRenewal: { color: '#FFF' },
+    hero: { height: 210, borderRadius: 20, backgroundColor: '#151217', overflow: 'hidden' },
+    heroFade: { position: 'absolute', bottom: 0, width: '100%', height: 130 },
+    heroContent: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#15121780', padding: 8 },
+    back: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#29232D', alignItems: 'center', justifyContent: 'center' },
+    backSpacer: { width: 44 },
+    backText: { color: '#FFF', fontSize: 28 },
+    heroTitle: { color: '#FFF', fontSize: 18, fontWeight: '600' },
+    heroStatus: { color: '#21563F', backgroundColor: '#E2F1E8', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, fontWeight: '600' },
+    renewalPanel: { backgroundColor: '#71234A', borderRadius: 24, padding: 16, gap: 10 },
+    renewalBody: { gap: 10 },
+    firstRenewal: { marginTop: -28 },
+    renewalRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: 10, rowGap: 4 },
+    renewalName: { flexShrink: 1 },
+    renewalAmount: { color: '#FFF', fontSize: 26, fontWeight: '600' },
+    onRenewal: { color: '#FFF', fontSize: 15 },
     renewalHeader: { gap: 4 },
     renewalLabel: { color: '#F9D7E8', fontSize: 13, fontWeight: '600' },
-    upcoming: { color: '#F9D7E8', fontWeight: '700' },
+    upcoming: { color: '#F9D7E8' },
+    paymentNote: { color: '#FFF', textAlign: 'center', fontSize: 14 },
+    walletNote: { color: '#F9D7E8', textAlign: 'center', fontSize: 12 },
+    disclosure: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: '#574653' },
+    disclosureRow: { minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 8 },
+    disclosureIcon: { color: '#F9D7E8', fontSize: 23 },
     list: {
       gap:
         Spacing.md,
