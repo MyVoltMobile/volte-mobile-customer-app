@@ -1,3 +1,5 @@
+import { useContext } from 'react';
+import { FloatingFooterInset } from './floating-footer';
 import type { ReactNode } from 'react';
 import {
   ScrollView,
@@ -37,6 +39,8 @@ export function ShellScreen({
   headerVariant = 'plain',
   headerAlign = 'left',
 }: ShellScreenProps) {
+  const footerInset = useContext(FloatingFooterInset);
+  const footerSpacing = footerInset ? { paddingBottom: footerInset + Spacing.lg } : undefined;
   const edge = appearance === 'edge' || appearance === 'dark-edge';
   const dark = appearance === 'dark' || appearance === 'dark-edge';
   const content = (
@@ -96,16 +100,16 @@ export function ShellScreen({
   );
 
   return (
-    <SafeAreaView style={[styles.safeArea, dark && styles.dark]}>
+    <SafeAreaView edges={footerInset ? ['top', 'left', 'right'] : undefined} style={[styles.safeArea, dark && styles.dark]}>
       {scroll ? (
         <ScrollView
-          contentContainerStyle={[styles.scrollContent, edge && styles.edgeSpacing]}
+          contentContainerStyle={[styles.scrollContent, edge && styles.edgeSpacing, footerSpacing]}
           keyboardShouldPersistTaps="handled"
         >
           {content}
         </ScrollView>
       ) : (
-        <View style={styles.fixedContent}>
+        <View style={[styles.fixedContent, footerSpacing]}>
           {content}
         </View>
       )}

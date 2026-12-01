@@ -1,3 +1,5 @@
+import { useContext } from "react";
+import { FloatingFooterInset } from '@/components/shell/floating-footer';
 import { useUnreadCustomerNotifications } from '@/lib/customer/customer-notifications';
 import { SymbolView } from 'expo-symbols';
 import {
@@ -851,6 +853,7 @@ function OffersPreview({
 }
 
 export default function HomeScreen() {
+  const footerInset = useContext(FloatingFooterInset);
   const hasUnread = useUnreadCustomerNotifications();
   const pathname = usePathname();
   const router =
@@ -949,7 +952,7 @@ export default function HomeScreen() {
           styles.scroll
         }
         contentContainerStyle={
-          styles.scrollContent
+          [styles.scrollContent, { paddingBottom: footerInset + 16 }]
         }
         showsVerticalScrollIndicator={
           false

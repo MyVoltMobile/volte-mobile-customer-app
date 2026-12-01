@@ -1,3 +1,4 @@
+import { FLOATING_FOOTER_HEIGHT, FloatingFooterInset } from '@/components/shell/floating-footer';
 import { useEffect } from 'react';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
@@ -65,6 +66,8 @@ export default function CustomerAppLayout() {
   const insets =
     useSafeAreaInsets();
 
+  const footerBottom = Math.max(insets.bottom, 8) + 4;
+
   if (
     status === 'loading'
   ) {
@@ -101,6 +104,7 @@ export default function CustomerAppLayout() {
   return (
     <BiometricGate key={customer.id} customerId={customer.id} freshlyVerifiedByEmail={freshlyVerifiedByEmail}>
     <CustomerNotificationAlerts />
+    <FloatingFooterInset.Provider value={FLOATING_FOOTER_HEIGHT + footerBottom}>
     <Tabs
       initialRouteName="home"
       safeAreaInsets={{ bottom: 0 }}
@@ -117,9 +121,11 @@ export default function CustomerAppLayout() {
           true,
 
         tabBarStyle: {
-          height: 62,
-          marginHorizontal: 12,
-          marginBottom: Math.max(insets.bottom, 8) + 4,
+          position: 'absolute',
+          height: FLOATING_FOOTER_HEIGHT,
+          left: 12,
+          right: 12,
+          bottom: footerBottom,
           paddingTop: 5,
           paddingBottom: 5,
           backgroundColor: '#FFFFFF',
@@ -257,6 +263,7 @@ export default function CustomerAppLayout() {
       />
       <Tabs.Screen name="notifications" options={{ href: null }} />
     </Tabs>
+    </FloatingFooterInset.Provider>
     </BiometricGate>
   );
 }
