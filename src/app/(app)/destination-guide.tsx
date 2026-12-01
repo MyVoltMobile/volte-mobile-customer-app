@@ -1,7 +1,8 @@
 import { useCallback, useState } from 'react';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import { ActivityIndicator, Modal, Platform, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ActivityIndicator, Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
 import { Image } from 'expo-image';
 import { WebView } from 'react-native-webview';
 import * as WebBrowser from 'expo-web-browser';
@@ -14,6 +15,8 @@ import { Colors, Radius, Spacing, Typography } from '@/theme/tokens';
 
 const guideUrl = 'https://portal.voltemobile.com/customer/destination-guide';
 
+const coverNames: Record<string, string> = { US: 'United States', JP: 'Japan', CN: 'China' };
+
 const destinationCovers: Readonly<Record<string, number>> = {
   US: require('../../../assets/images/destination-us.jpg'),
   JP: require('../../../assets/images/destination-jp.jpg'),
@@ -21,6 +24,7 @@ const destinationCovers: Readonly<Record<string, number>> = {
 };
 
 function countryName(code: string) {
+  if (coverNames[code]) return coverNames[code];
   try {
     return new Intl.DisplayNames(['en'], { type: 'region' }).of(code) ?? code;
   } catch {
@@ -30,6 +34,8 @@ function countryName(code: string) {
 
 export default function DestinationGuide() {
   const router = useRouter();
+  const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const { esimId } = useLocalSearchParams<{ esimId?: string }>();
   const [countries, setCountries] = useState<string[]>([]);
   const [selected, setSelected] = useState<string>();
@@ -40,7 +46,10 @@ export default function DestinationGuide() {
   const [mapAttempt, setMapAttempt] = useState(0);
   const params = new URLSearchParams();
   if (selected) params.set('country', selected);
-  if (Platform.OS !== 'web') params.set('embed', '1');
+  if (Platform.OS !== 'web') {
+    params.set('embed', '1');
+    params.set('nativeHeader', '1');
+  }
   const query = params.toString();
   const url = query ? guideUrl + '?' + query : guideUrl;
 
@@ -81,18 +90,33 @@ export default function DestinationGuide() {
   const cover = state === 'ready' && selected ? destinationCovers[selected] : undefined;
 
   return (
-    <ShellScreen appearance="edge">
-      <View style={styles.hero}>
+    <ShellScreen appearance="dark-edge">
+      <View style={[styles.hero, { minHeight: Math.max(420, height - insets.top - insets.bottom - 78) }]}>
+        {!open && <StatusBar style="light" />}
         {cover !== undefined && (
           <Image source={cover}
             style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} />
         )}
+        <View pointerEvents="none" style={styles.coverShade} />
+        <Pressable accessibilityRole="button" accessibilityLabel="Back" style={styles.back}
+          onPress={() => router.canGoBack() ? router.back() : router.navigate('/esim')}>
+          <Text style={styles.backLabel}>‹  Back</Text>
+        </Pressable>
         <View style={styles.coverCopy}>
           <Text style={styles.subtitle}>Destination Guide</Text>
           <Text accessibilityRole="header" style={styles.title}>{state === 'ready' && selected ? countryName(selected) : 'Where are you headed?'}</Text>
           <Text style={styles.subtitle}>{state === 'ready' && selected ? 'Covered by your eSIM' : 'Explore countries covered by your eSIMs.'}</Text>
-          {state === 'ready' && selected && <Button variant="secondary" label="Explore destination" onPress={() => void openGuide()} />}
+          {state === 'ready' && selected && <Pressable accessibilityRole="button" style={styles.explore} onPress={() => void openGuide()}>
+            <Text style={styles.exploreLabel}>Explore destination</Text>
+            <Text accessible={false} style={styles.backLabel}>›</Text>
+          </Pressable>}
         </View>
+        {state === 'ready' && selected && (
+          <View style={styles.countryBadge}>
+            <Text style={styles.exploreLabel}>{countryName(selected)}</Text>
+            <Text accessible={false} style={styles.backLabel}>✓</Text>
+          </View>
+        )}
       </View>
       <View style={styles.controls}>
       {state === 'loading' && <ActivityIndicator accessibilityLabel="Loading eSIM destinations" />}
@@ -141,8 +165,12 @@ export default function DestinationGuide() {
       {Platform.OS !== 'web' && open && (
         <Modal visible animationType="slide" onRequestClose={() => setOpen(false)}>
           <SafeAreaView style={styles.modal}>
-            <View style={styles.modalBar}>
-              <Button variant="secondary" label="Done" onPress={() => setOpen(false)} />
+            <StatusBar style="dark" />
+            <View style={styles.modalHeader}>
+              <Text accessibilityRole="header" style={styles.modalTitle}>{selected ? countryName(selected) : 'Destination Explorer'}</Text>
+              <Pressable accessibilityRole="button" onPress={() => setOpen(false)} style={styles.done}>
+                <Text style={styles.doneLabel}>Done</Text>
+              </Pressable>
             </View>
             {mapError ? (
               <View style={styles.modalBar}>
@@ -171,13 +199,25 @@ export default function DestinationGuide() {
 }
 
 const styles = StyleSheet.create({
-  modal: { flex: 1, backgroundColor: Colors.background.surface },
+  modal: { flex: 1, backgroundColor: '#F8EDF3' },
+  modalHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, gap: 12 },
+  modalTitle: { flexShrink: 1, color: '#151217', fontSize: 24, fontWeight: '700' },
+  done: { minHeight: 44, minWidth: 48, alignItems: 'center', justifyContent: 'center' },
+  doneLabel: { color: Colors.brand.secondary, fontWeight: '700', fontSize: 16 },
   modalBar: { padding: Spacing.md, gap: Spacing.sm },
   controls: { padding: Spacing.lg, gap: Spacing.md },
-  coverCopy: { backgroundColor: '#151217DD', padding: Spacing.xl, gap: Spacing.sm, alignItems: 'center' },
-  hero: { minHeight: 420, justifyContent: 'flex-end', backgroundColor: '#151217' },
-  title: { color: Colors.text.inverse, fontSize: 30, fontWeight: '600', textAlign: 'center' },
-  subtitle: { color: '#E3DAE8', fontSize: Typography.size.body, lineHeight: Typography.lineHeight.body },
+  coverCopy: { justifyContent: 'center', flex: 1, padding: Spacing.lg, gap: Spacing.md, alignItems: 'center' },
+  hero: { backgroundColor: '#151217', paddingHorizontal: 18, paddingBottom: 14 },
+  coverShade: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: '#10172155' },
+  back: { alignSelf: 'flex-start', justifyContent: 'center', minHeight: 44, paddingHorizontal: 4 },
+  backLabel: { color: '#FFF', fontSize: 17 },
+  explore: { minHeight: 50, width: '100%', maxWidth: 360, borderWidth: 1.5, borderColor: '#FFF', borderRadius: 28,
+    paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, backgroundColor: '#15121730' },
+  exploreLabel: { color: '#FFF', fontWeight: '700', fontSize: 16, flexShrink: 1 },
+  countryBadge: { minHeight: 48, backgroundColor: '#15121765', borderColor: '#FFFFFF88', borderWidth: 1, borderRadius: 25,
+    paddingHorizontal: 16, alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
+  title: { color: Colors.text.inverse, fontSize: 36, fontWeight: '700', textAlign: 'center' },
+  subtitle: { color: '#E3DAE8', fontSize: Typography.size.body, lineHeight: Typography.lineHeight.body, textAlign: 'center' },
   section: { gap: Spacing.md },
   heading: { color: Colors.text.primary, fontSize: Typography.size.titleSmall, fontWeight: '700' },
   body: { color: Colors.text.secondary, fontSize: Typography.size.body, lineHeight: Typography.lineHeight.body },
