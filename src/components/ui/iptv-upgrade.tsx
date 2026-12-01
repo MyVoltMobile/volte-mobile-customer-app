@@ -161,7 +161,7 @@ export function IptvUpgrade({ onActivated }: { onActivated: () => void }) {
                     <Text style={styles.planName}>{option.planName}</Text>
                     <Text style={styles.planDetail}>From {option.currentPlanName}</Text>
                   </View>
-                  {selected && busy ? <ActivityIndicator color="#ad155d" /> :
+                  {selected && busy ? <ActivityIndicator color="#A71A61" /> :
                     <Text style={styles.chevron} importantForAccessibility="no">›</Text>}
                 </Pressable>
               );
@@ -232,19 +232,19 @@ export function IptvUpgrade({ onActivated }: { onActivated: () => void }) {
 const styles = StyleSheet.create({
   content: { gap: Spacing.md },
   plan: { flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 16,
-    padding: 14, backgroundColor: '#f7f6fa', borderWidth: 1, borderColor: '#e5e1ea' },
-  selectedPlan: { borderColor: '#ad155d', backgroundColor: '#fbf0f6' },
+    padding: 14, backgroundColor: '#FAF5F8', borderWidth: 1, borderColor: '#E6D9E2' },
+  selectedPlan: { borderColor: '#A71A61', backgroundColor: '#fbf0f6' },
   planCopy: { flex: 1, gap: 4 },
-  planName: { color: '#19151e', fontWeight: '700', fontSize: 16 },
+  planName: { color: '#19151e', fontWeight: '600', fontSize: 16 },
   planDetail: { color: '#60596c', fontSize: 13 },
-  chevron: { color: '#ad155d', fontSize: 24 },
-  notice: { backgroundColor: '#f7f6fa', color: '#413a4c', padding: 12, borderRadius: 12 },
-  summary: { gap: 12, padding: 14, borderRadius: 16, backgroundColor: '#f7f6fa' },
+  chevron: { color: '#A71A61', fontSize: 24 },
+  notice: { backgroundColor: '#FAF5F8', color: '#413a4c', padding: 12, borderRadius: 12 },
+  summary: { gap: 12, padding: 14, borderRadius: 16, backgroundColor: '#FAF5F8' },
   amountRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 8 },
   amountLabel: { color: '#60596c', flexShrink: 1 },
   amountValue: { color: '#19151e', fontWeight: '600' },
   dueAmount: { color: '#9c1558', fontWeight: '700' },
-  agreement: { borderWidth: 1, borderColor: '#e5e1ea', borderRadius: 16, backgroundColor: '#faf9fc' },
+  agreement: { borderWidth: 1, borderColor: '#E6D9E2', borderRadius: 16, backgroundColor: '#faf9fc' },
   agreementScroll: { maxHeight: 220 },
   agreementContent: { padding: 14 },
   agreementText: { color: '#413a4c', fontSize: 14, lineHeight: 22 },

@@ -14,6 +14,12 @@ import { Colors, Radius, Spacing, Typography } from '@/theme/tokens';
 
 const guideUrl = 'https://portal.voltemobile.com/customer/destination-guide';
 
+const destinationCovers: Readonly<Record<string, number>> = {
+  US: require('../../../assets/images/destination-us.jpg'),
+  JP: require('../../../assets/images/destination-jp.jpg'),
+  CN: require('../../../assets/images/destination-cn.jpg'),
+};
+
 function countryName(code: string) {
   try {
     return new Intl.DisplayNames(['en'], { type: 'region' }).of(code) ?? code;
@@ -72,11 +78,13 @@ export default function DestinationGuide() {
     }
   }
 
+  const cover = state === 'ready' && selected ? destinationCovers[selected] : undefined;
+
   return (
     <ShellScreen appearance="edge">
       <View style={styles.hero}>
-        {state === 'ready' && selected === 'US' && (
-          <Image source={require('../../../assets/images/destination-us.jpg')}
+        {cover !== undefined && (
+          <Image source={cover}
             style={StyleSheet.absoluteFill} contentFit="cover" accessible={false} />
         )}
         <View style={styles.coverCopy}>
