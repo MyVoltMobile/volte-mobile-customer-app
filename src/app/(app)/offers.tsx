@@ -264,7 +264,8 @@ export default function OffersScreen() {
           <OfferCard key={offer.id} offer={offer} busy={busy} submit={(suffix, body) => void submit(suffix, body)} />
         )) : <View style={styles.empty}>
           <View accessible={false} importantForAccessibility="no-hide-descendants" style={styles.art}>
-            <View style={[styles.artCard, styles.artBack]} /><View style={[styles.artCard, styles.artFront]} />
+            <View style={[styles.artCard, styles.artBack]}><View style={styles.backRing} /></View>
+            <View style={[styles.artCard, styles.artFront]}><View style={styles.frontRing} /></View>
           </View>
           <Text accessibilityRole="header" style={styles.emptyTitle}>No offers available yet</Text>
           <Text style={styles.emptyMessage}>New offers will appear here.</Text>
@@ -281,7 +282,9 @@ const styles = StyleSheet.create({
   pageTitle: { fontSize: 24, fontWeight: '600', color: Colors.text.primary },
   empty: { gap: Spacing.sm, paddingVertical: Spacing.xxl, alignItems: 'center' },
   art: { height: 204, width: '100%', alignItems: 'center', justifyContent: 'center' },
-  artCard: { width: '67%', maxWidth: 250, height: 120, borderRadius: 18 },
+  artCard: { width: '67%', maxWidth: 250, height: 120, borderRadius: 18, overflow: 'hidden' },
+  backRing: { position: 'absolute', right: -26, top: 12, width: 108, height: 108, borderRadius: 54, borderWidth: 18, borderColor: Colors.brand.secondary },
+  frontRing: { position: 'absolute', right: -26, top: 12, width: 108, height: 108, borderRadius: 54, borderWidth: 18, borderColor: '#FFF' },
   artBack: { position: 'absolute', backgroundColor: '#FFF', transform: [{ rotate: '-12deg' }, { translateY: 15 }] },
   artFront: { backgroundColor: Colors.brand.secondary, transform: [{ rotate: '9deg' }, { translateY: -12 }] },
   emptyTitle: { color: Colors.text.inverse, fontSize: Typography.size.titleSmall, fontWeight: '800' },

@@ -36,8 +36,11 @@ export default function ServicesScreen() {
             </Pressable>
           ))}
         </View>
-        <Button variant="secondary" label="Channel lineup"
-          onPress={() => router.navigate({ pathname: '/iptv', params: { section: 'lineup' } })} />
+        <Pressable accessibilityRole="button" style={styles.lineup}
+          onPress={() => router.navigate({ pathname: '/iptv', params: { section: 'lineup' } })}>
+          <Text style={styles.heading}>Channel lineup</Text>
+          <Text importantForAccessibility="no" style={styles.chevron}>›</Text>
+        </Pressable>
       </View>
     </ShellScreen>
   );
@@ -53,5 +56,7 @@ const styles = StyleSheet.create({
   shortcuts: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
   tile: { flex: 1, minWidth: 84, minHeight: 54, alignItems: 'center', justifyContent: 'center', borderRadius: Radius.md, padding: Spacing.sm, backgroundColor: '#F8EDF3' },
   tileText: { textAlign: 'center', color: Colors.text.primary, fontWeight: '600', fontSize: 14 },
+  lineup: { minHeight: 52, borderTopWidth: StyleSheet.hairlineWidth, borderColor: Colors.border.default, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  chevron: { fontSize: 24, color: Colors.brand.secondary },
   pressed: { opacity: 0.7 },
 });

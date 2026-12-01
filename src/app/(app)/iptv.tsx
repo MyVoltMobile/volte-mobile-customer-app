@@ -360,12 +360,12 @@ export default function IptvScreen() {
             <View style={styles.card}>
               <View style={styles.renewalHeader}>
                 <Text style={styles.renewalLabel}>Subscription renewal</Text>
-                <Text accessibilityRole="header" style={styles.title}>{renewal.serviceName}</Text>
+                <Text accessibilityRole="header" style={[styles.title, styles.onRenewal]}>{renewal.serviceName}</Text>
               </View>
               {early ? <Text style={styles.upcoming}>Upcoming · No payment due yet</Text> : null}
               <Text style={styles.renewalAmount}>{`J$${(renewal.amountCents / 100).toFixed(2)}`}</Text>
-              <Detail label="Next renewal" value={formatDate(renewal.renewalDate)} />
-              <CheckoutPaymentMethods />
+              <Text style={styles.onRenewal}>Renews {formatDate(renewal.renewalDate)}</Text>
+              <View style={styles.paymentSurface}><CheckoutPaymentMethods /></View>
               <SlideToConfirm muted={early} busy={paying}
                 label={early ? 'Slide to renew early' : 'Slide to pay renewal'}
                 confirmationTitle={early ? 'Renew early?' : 'Pay renewal?'}
@@ -544,11 +544,13 @@ const styles =
       borderRadius: 12,
       fontWeight: '700',
     },
-    renewalPanel: { backgroundColor: '#F9ECF3', borderRadius: 24, padding: 20 },
-    renewalAmount: { color: '#151217', fontSize: 28, fontWeight: '600' },
+    renewalPanel: { backgroundColor: '#71234A', borderRadius: 24, padding: 20, marginTop: -22 },
+    renewalAmount: { color: '#FFF', fontSize: 28, fontWeight: '600' },
+    paymentSurface: { padding: 12, backgroundColor: '#FFF', borderRadius: 14 },
+    onRenewal: { color: '#FFF' },
     renewalHeader: { gap: 4 },
-    renewalLabel: { color: Colors.text.secondary, fontSize: 13, fontWeight: '600' },
-    upcoming: { color: '#4e465a', fontWeight: '700' },
+    renewalLabel: { color: '#F9D7E8', fontSize: 13, fontWeight: '600' },
+    upcoming: { color: '#F9D7E8', fontWeight: '700' },
     list: {
       gap:
         Spacing.md,

@@ -30,7 +30,7 @@ type IconsMediaOffer = {
 
 type PointsSummary = { balance: string; activity: PointsEntry[]; partnerEmployeeEligible?: boolean | null; iconsMediaOffer?: IconsMediaOffer | null };
 
-function RewardsPass() {
+function RewardsPass({ open, close }: { open: boolean; close: () => void }) {
   const [pass, setPass] = useState<{ code: string; qrSvg: string; expiresAt: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -62,15 +62,24 @@ function RewardsPass() {
   }
 
   return (
-    <View style={styles.section}>
-      <Button label={busy ? 'Opening pass…' : 'Show Rewards Pass'} disabled={busy}
-        onPress={() => void show()} />
-      {!!message && <Text accessibilityLiveRegion="polite" style={styles.body}>{message}</Text>}
-      <Modal visible={pass !== null} animationType="slide" onRequestClose={() => setPass(null)}>
+    <Modal visible={open} animationType="slide" onRequestClose={() => { setPass(null); close(); }}>
         <SafeAreaView style={styles.passScreen}>
           <ScrollView contentContainerStyle={styles.passLayout}>
-            <Text accessibilityRole="header" style={styles.passTitle}>Rewards Pass</Text>
-            <Card>
+            <Text accessibilityRole="header" style={styles.passTitle}>Your Rewards Pass</Text>
+            {!pass && <>
+              <View style={styles.passArt} importantForAccessibility="no-hide-descendants">
+                <View style={styles.passBack} />
+                <View style={styles.passFront}>
+                  <Text style={styles.passTitle}>VoLTE Rewards</Text>
+                  <Text style={styles.walletLabel}>MEMBER PASS</Text>
+                </View>
+              </View>
+              <Text style={styles.walletLabel}>Show this pass at checkout.</Text>
+              <Button variant="secondary" label={busy ? 'Opening pass…' : 'Show pass'} disabled={busy}
+                onPress={() => void show()} />
+              {!!message && <Text accessibilityLiveRegion="polite" style={styles.walletLabel}>{message}</Text>}
+            </>}
+            {pass &&             <Card>
               {pass && <View style={styles.section}>
                 <Image accessibilityLabel="Rewards Pass QR code" cachePolicy="none" contentFit="contain"
                   source={{ uri: 'data:image/svg+xml;base64,' + btoa(pass.qrSvg) }}
@@ -78,12 +87,11 @@ function RewardsPass() {
                 <Text selectable style={styles.partnerName}>{pass.code.match(/.{4}/g)?.join(' ')}</Text>
                 <Text style={styles.body}>Show this code to the cashier. Expires at {new Date(pass.expiresAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.</Text>
               </View>}
-            </Card>
-            <Button label="Done" onPress={() => setPass(null)} />
+            </Card>}
+            <Button label="Done" disabled={busy} onPress={() => { setPass(null); close(); }} />
           </ScrollView>
         </SafeAreaView>
-      </Modal>
-    </View>
+    </Modal>
   );
 }
 
@@ -91,6 +99,8 @@ function PointsCard() {
   const [summary, setSummary] = useState<PointsSummary | null>(null);
   const [failed, setFailed] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
+  const [passOpen, setPassOpen] = useState(false);
+  const [activityOpen, setActivityOpen] = useState(true);
 
   useFocusEffect(useCallback(() => {
     const controller = new AbortController();
@@ -129,7 +139,12 @@ function PointsCard() {
           {failed ? 'Points activity is temporarily unavailable.' : 'Loading your points…'}
         </Text>}
       </View>
-      <RewardsPass />
+      <View style={styles.shortcuts}>
+        <Button label="Pass" variant="secondary" onPress={() => setPassOpen(true)} />
+        {offer && <Button label="Benefits" variant="secondary" onPress={() => setTermsOpen(true)} />}
+        <Button label={activityOpen ? 'Hide activity' : 'Activity'} variant="secondary" onPress={() => setActivityOpen((shown) => !shown)} />
+      </View>
+      <RewardsPass open={passOpen} close={() => setPassOpen(false)} />
       <Card>
       <View style={styles.section}>
         {summary ? (
@@ -144,6 +159,7 @@ function PointsCard() {
                 <Button label="How it works" variant="secondary" onPress={() => setTermsOpen(true)} />
               </View>
             )}
+            {activityOpen && <>
             <Text accessibilityRole="header" style={styles.partnerName}>Recent activity</Text>
             {summary.activity.length === 0 && <Text style={styles.body}>No points activity yet.</Text>}
             {summary.activity.map((entry) => (
@@ -152,6 +168,7 @@ function PointsCard() {
                 <Text style={styles.body}>{entry.points > 0 ? '+' : ''}{entry.points} points · {new Date(entry.created_at).toLocaleDateString()}</Text>
               </View>
             ))}
+            </>}
           </>
         ) : null}
       </View>
@@ -238,6 +255,10 @@ const styles = StyleSheet.create({
   balance: { color: '#FFF', fontSize: 32, fontWeight: '600' },
   track: { height: 7, borderRadius: 4, backgroundColor: '#FFFFFF55', overflow: 'hidden' },
   progress: { height: '100%', backgroundColor: '#FFF', borderRadius: 4 },
+  shortcuts: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  passArt: { alignItems: 'center', justifyContent: 'center', height: 228 },
+  passBack: { position: 'absolute', width: '76%', height: 138, borderRadius: 16, backgroundColor: '#FFF', transform: [{ rotate: '-11deg' }] },
+  passFront: { width: '80%', height: 138, borderRadius: 16, padding: 18, justifyContent: 'center', gap: 8, backgroundColor: Colors.brand.secondary, transform: [{ rotate: '8deg' }] },
   passScreen: { flex: 1, backgroundColor: '#151217' },
   passLayout: { padding: Spacing.lg, gap: Spacing.lg },
   passTitle: { color: '#FFF', fontSize: 24, fontWeight: '600' },

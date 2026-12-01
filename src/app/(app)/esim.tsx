@@ -282,14 +282,37 @@ function EsimCard({
           <Button label="Explore this eSIM’s destinations" variant="secondary" onPress={onOpenGuide} />
         ) : null}
 
+        {(installUrl || esim.qrSvg || esim.lpaString) && (
+          <Text accessibilityRole="header" style={styles.installTitle}>Installation</Text>
+        )}
+        {installUrl ? (
+          <Button
+            label="Install eSIM"
+            onPress={() => {
+              void Linking
+                .openURL(
+                  installUrl,
+                )
+                .catch(() => {
+                  /*
+                   * Installation-link failure
+                   * leaves the customer safely
+                   * inside the app.
+                   */
+                });
+            }}
+          />
+        ) : null}
+        {(esim.qrSvg || esim.lpaString) && <View style={styles.setupActions}>
         {esim.qrSvg ? (
-          <Button label={setup === 'qr' ? 'Hide QR code' : 'Show QR code'}
+          <Button variant="secondary" label={setup === 'qr' ? 'Hide QR code' : 'Show QR code'}
             onPress={() => setSetup(setup === 'qr' ? null : 'qr')} />
         ) : null}
         {esim.lpaString ? (
-          <Button label={setup === 'manual' ? 'Hide manual setup' : 'Manual setup'}
+          <Button variant="secondary" label={setup === 'manual' ? 'Hide manual setup' : 'Manual setup'}
             onPress={() => setSetup(setup === 'manual' ? null : 'manual')} />
         ) : null}
+        </View>}
         {setup === 'qr' && esim.qrSvg ? (
           <View>
             <Text>Open Add eSIM on your phone and scan this code from another screen.</Text>
@@ -309,24 +332,6 @@ function EsimCard({
             <DetailRow label="Activation code" value={code ?? null} />
             <DetailRow label="Full activation string" value={esim.lpaString} />
           </View>
-        ) : null}
-        {installUrl ? (
-          <Button
-            label="Install eSIM"
-            onPress={() => {
-              void Linking
-                .openURL(
-                  installUrl,
-                )
-                .catch(() => {
-                  /*
-                   * Installation-link failure
-                   * leaves the customer safely
-                   * inside the app.
-                   */
-                });
-            }}
-          />
         ) : null}
       </View>
     </Card>
@@ -630,6 +635,8 @@ export default function EsimScreen() {
 
 const styles =
   StyleSheet.create({
+  installTitle: { color: Colors.text.primary, fontWeight: '600', fontSize: 18 },
+  setupActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   usage: { alignItems: 'center', gap: 12, paddingVertical: 12 },
   usageRing: { width: 160, minHeight: 160, padding: 12, borderRadius: 80, borderWidth: 8, borderColor: '#F4DCE9', justifyContent: 'center' },
   usageTitle: { color: Colors.text.primary, fontWeight: '600', textAlign: 'center' },
