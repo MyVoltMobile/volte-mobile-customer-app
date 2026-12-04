@@ -279,7 +279,7 @@ function EsimCard({
         </View>
 
         {onOpenGuide ? (
-          <Button label="Explore this eSIM’s destinations" variant="secondary" onPress={onOpenGuide} />
+          <Button label="Explore this eSIM’s destinations" onPress={onOpenGuide} />
         ) : null}
 
         {(installUrl || esim.qrSvg || esim.lpaString) && (

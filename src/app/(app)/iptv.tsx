@@ -360,7 +360,7 @@ export default function IptvScreen() {
       <View style={styles.hero}>
         <StatusBar style="light" />
         <Image source={require('../../../assets/iptv/watch-at-home.jpg')}
-          style={StyleSheet.absoluteFill} resizeMode="cover" accessible={false} />
+          style={styles.heroPhoto} resizeMode="cover" accessible={false} />
         <Image source={require('../../../assets/images/services-photo-fade.png')}
           style={styles.heroFade} resizeMode="stretch" accessible={false} />
         <View style={styles.heroContent}>
@@ -540,6 +540,7 @@ const styles =
   StyleSheet.create({
     hero: { height: 224, backgroundColor: '#151217', overflow: 'hidden' },
     pageBody: { width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 16, gap: 12 },
+    heroPhoto: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
     heroFade: { position: 'absolute', bottom: 0, width: '100%', height: 155, tintColor: '#151217' },
     heroContent: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#15121750', paddingHorizontal: 16, paddingVertical: 8 },
     back: { width: 44, height: 44, borderRadius: 22, backgroundColor: '#29232D', alignItems: 'center', justifyContent: 'center' },

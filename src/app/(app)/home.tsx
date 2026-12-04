@@ -49,7 +49,7 @@ import {
 const SHOP_URL =
   'https://voltemobile.com/shop';
 
-const CHARCOAL = '#414042';
+const CHARCOAL = '#19151D';
 
 const APP_BG =
   '#F5F5F7';
@@ -958,24 +958,6 @@ export default function HomeScreen() {
           false
         }
       >
-        <View style={styles.quickActions}>
-          {([
-            { label: 'Global eSIM', route: '/esim' },
-            { label: 'My IPTV', route: '/iptv' },
-            { label: 'My Devices', route: '/devices' },
-          ] as const).map(({ label, route }) => (
-            <Pressable
-              key={route}
-              accessibilityRole="button"
-              onPress={() => router.navigate(route)}
-              style={({ pressed }) => [styles.quickAction, pressed && styles.quickActionPressed]}
-            >
-              <Text style={styles.quickActionLabel}>{label}</Text>
-              <Text accessible={false} style={styles.quickActionArrow}>↗</Text>
-            </Pressable>
-          ))}
-        </View>
-
         <Hero />
 
         <View
@@ -1018,7 +1000,7 @@ const styles =
     headerSafe: {
       backgroundColor:
         CHARCOAL,
-      paddingBottom: 10,
+      paddingBottom: 18,
     },
 
     headerRow: {
@@ -1059,11 +1041,11 @@ const styles =
 
     greeting: {
       paddingHorizontal: 20,
-      paddingTop: 4,
+      paddingTop: 8,
       color:
         SURFACE,
-      fontSize: 24,
-      lineHeight: 30,
+      fontSize: 28,
+      lineHeight: 34,
       fontWeight:
         '700',
       letterSpacing:
@@ -1083,33 +1065,10 @@ const styles =
     heroZone: {
       position: 'relative',
       paddingHorizontal: 16,
-      paddingTop: 6,
+      paddingTop: 16,
       backgroundColor:
         APP_BG,
     },
-
-    quickActions: {
-      flexDirection: 'row',
-      flexWrap: 'wrap',
-      gap: 8,
-      paddingHorizontal: 16,
-      paddingVertical: 12,
-    },
-    quickAction: {
-      minWidth: 88,
-      flexGrow: 1,
-      minHeight: 52,
-      justifyContent: 'center',
-      backgroundColor: SURFACE,
-      borderColor: BORDER,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderRadius: 14,
-      paddingHorizontal: 12,
-      paddingVertical: 8,
-    },
-    quickActionPressed: { backgroundColor: '#F6E9F0' },
-    quickActionLabel: { color: INK, fontSize: 14, fontWeight: '600' },
-    quickActionArrow: { color: MAGENTA, fontSize: 15 },
 
     heroCarousel: {
       height: 272,
@@ -1246,8 +1205,8 @@ const styles =
 
     content: {
       paddingHorizontal: 16,
-      paddingTop: 28,
-      gap: 30,
+      paddingTop: 22,
+      gap: 24,
     },
 
     section: {
@@ -1300,9 +1259,11 @@ const styles =
     },
 
     activityCard: {
-      minHeight: 104,
-      padding: 18,
-      borderRadius: 22,
+      minHeight: 96,
+      padding: 16,
+      borderRadius: 20,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: BORDER,
       backgroundColor:
         SURFACE,
       flexDirection:
@@ -1310,16 +1271,6 @@ const styles =
       alignItems:
         'center',
       gap: 14,
-
-      shadowColor:
-        '#000000',
-      shadowOffset: {
-        width: 0,
-        height: 3,
-      },
-      shadowOpacity: 0.045,
-      shadowRadius: 14,
-      elevation: 1,
     },
 
     activityIconBubble: {
@@ -1331,7 +1282,7 @@ const styles =
       justifyContent:
         'center',
       backgroundColor:
-        '#F1F2F4',
+        '#F8EAF2',
     },
 
     bag: {
@@ -1341,7 +1292,7 @@ const styles =
       borderWidth: 2,
       borderRadius: 3,
       borderColor:
-        '#697284',
+        MAGENTA,
     },
 
     bagHandle: {
@@ -1356,7 +1307,7 @@ const styles =
       borderTopLeftRadius: 6,
       borderTopRightRadius: 6,
       borderColor:
-        '#697284',
+        MAGENTA,
     },
 
     activityCopy: {
