@@ -1,10 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import type { ImageSource } from 'expo-image';
 import { customerApiBaseUrl } from '@/lib/customer/customer-api';
 
-export function useEsimHero() {
+const defaultHero = require('../../../assets/images/esim-travel-hero.jpg');
+
+export function useEsimHero(fallback: ImageSource | number = defaultHero) {
   const [heroUrl, setHeroUrl] = useState<string | null>(null);
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 5000);
     void fetch(customerApiBaseUrl() + '/api/public/app-esim-hero-image', {
@@ -12,9 +16,8 @@ export function useEsimHero() {
     }).then(async response => {
       if (!response.ok) return;
       const { imageUrl } = await response.json();
-      if (!controller.signal.aborted && typeof imageUrl === 'string' && imageUrl.startsWith('https://')) {
-        setHeroUrl(imageUrl);
-      }
+      if (controller.signal.aborted) return;
+      setHeroUrl(typeof imageUrl === 'string' && imageUrl.startsWith('https://') ? imageUrl : null);
     }).catch(() => {
       // Keep the bundled hero when branding is unavailable.
     }).finally(() => clearTimeout(timeout));
@@ -22,10 +25,10 @@ export function useEsimHero() {
       clearTimeout(timeout);
       controller.abort();
     };
-  }, []);
+  }, []));
 
   return {
-    source: heroUrl ? { uri: heroUrl } : require('../../../assets/images/esim-travel-hero.jpg'),
+    source: heroUrl ? { uri: heroUrl } : fallback,
     onError: () => setHeroUrl(null),
   };
 }
