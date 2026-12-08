@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
 import { Text, View } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { Button } from '@/components/ui/button';
@@ -21,7 +22,7 @@ const labels: Record<string, string> = {
 type Checklist = {
   required: string[];
   additional: string[];
-  applications: { id: string; application_number: string | null; canUpload: boolean; received: string[] }[];
+  applications: { id: string; application_number: string | null; status: string; canUpload: boolean; received: string[] }[];
 };
 
 export function FinancingDocuments() {
@@ -29,11 +30,17 @@ export function FinancingDocuments() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
 
-  async function load() {
+  const load = useCallback(async () => {
     const response = await authenticatedCustomerFetch(path);
     if (!response.ok) throw new Error('Your document checklist could not be loaded.');
     setChecklist(await response.json());
-  }
+  }, []);
+
+  useFocusEffect(useCallback(() => {
+    void load().catch(() => undefined);
+    const interval = setInterval(() => { void load().catch(() => undefined); }, 15_000);
+    return () => clearInterval(interval);
+  }, [load]));
 
   async function refresh() {
     setBusy(true);
@@ -91,6 +98,7 @@ export function FinancingDocuments() {
             <Text accessibilityRole="header" style={{ color: Colors.text.primary, fontWeight: '700' }}>
               {application.application_number || 'Financing application'}
             </Text>
+            <Text accessibilityLiveRegion="polite" style={{ color: Colors.text.primary }}>{application.status}</Text>
             <Text style={{ color: Colors.text.primary }}>
               {checklist.required.filter(type => application.received.includes(type)).length}/{checklist.required.length} required documents received
             </Text>
