@@ -1,3 +1,4 @@
+import { FinancingDocuments } from '@/components/finance/financing-documents';
 import { CheckoutPaymentMethods } from '@/components/ui/checkout-payment-methods';
 import {
   useCallback,
@@ -242,6 +243,7 @@ export default function FinanceScreen() {
       title="Finance"
       description="Device payments and balances"
     >
+      <FinancingDocuments />
       {loading ? (
         <Card>
           <View
