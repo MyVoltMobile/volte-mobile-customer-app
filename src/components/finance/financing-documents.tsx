@@ -87,18 +87,22 @@ export function FinancingDocuments() {
   return (
     <Card>
       <View style={{ gap: 12 }}>
-        <Button label={checklist ? 'Refresh financing documents' : 'Financing documents'} variant="secondary"
+        <View style={{ backgroundColor: "#101426", borderRadius: 12, padding: 16, borderBottomWidth: 3, borderBottomColor: "#e52c86", gap: 5 }}>
+          <Text accessibilityRole="header" style={{ color: "#ffffff", fontSize: 19, fontWeight: "700" }}>Financing documents</Text>
+          <Text style={{ color: "#c1cada" }}>Upload your documents and track your application.</Text>
+        </View>
+        <Button label={checklist ? 'Refresh checklist' : 'View checklist'} variant="secondary"
           disabled={busy} onPress={() => void refresh()} />
         {message ? <Text accessibilityLiveRegion="polite" style={{ color: Colors.text.primary }}>{message}</Text> : null}
         {checklist?.applications.length === 0 ? (
           <Text style={{ color: Colors.text.primary }}>No application is ready for document upload yet.</Text>
         ) : null}
         {checklist?.applications.map(application => (
-          <View key={application.id} style={{ gap: 8 }}>
+          <View key={application.id} style={{ gap: 8, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: "#ccd3e1" }}>
             <Text accessibilityRole="header" style={{ color: Colors.text.primary, fontWeight: '700' }}>
               {application.application_number || 'Financing application'}
             </Text>
-            <Text accessibilityLiveRegion="polite" style={{ color: Colors.text.primary }}>{application.status}</Text>
+            <Text accessibilityLiveRegion="polite" style={{ color: "#9b1557", fontWeight: "700" }}>{application.status}</Text>
             <Text style={{ color: Colors.text.primary }}>
               {checklist.required.filter(type => application.received.includes(type)).length}/{checklist.required.length} required documents received
             </Text>
