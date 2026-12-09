@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { File } from 'expo-file-system';
 import { Card } from '@/components/ui/card';
@@ -22,11 +22,14 @@ const labels: Record<string, string> = {
 type Checklist = {
   required: string[];
   additional: string[];
-  applications: { id: string; application_number: string | null; status: string; canUpload: boolean; received: string[] }[];
+  applications: { id: string; application_number: string | null; status: string; canUpload: boolean; received: string[]; replacements?: { type: string; reason: string | null }[]; customerRequest?: string | null }[];
 };
 
 export function FinancingDocuments() {
   const [checklist, setChecklist] = useState<Checklist | null>(null);
+  const [collapsed, setCollapsed] = useState(false);
+  const [requestId, setRequestId] = useState<string | null>(null);
+  const selectedRequest = checklist?.applications.find(application => application.id === requestId);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [uploading, setUploading] = useState<{ applicationId: string; documentType: string } | null>(null);
@@ -91,7 +94,16 @@ export function FinancingDocuments() {
   return (
     <View style={styles.section}>
       <View style={styles.heading}>
-        <Text accessibilityRole="header" style={styles.title}>Financing documents</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: !collapsed }}
+          accessibilityLabel="Financing documents"
+          onPress={() => setCollapsed(value => !value)}
+          style={styles.sectionToggle}
+        >
+          <Text style={styles.title}>Financing documents</Text>
+          <Text style={styles.actionText}>{collapsed ? 'Show' : 'Hide'}</Text>
+        </Pressable>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={checklist ? 'Refresh document checklist' : 'Load document checklist'}
@@ -107,6 +119,29 @@ export function FinancingDocuments() {
       {checklist?.applications.length === 0 ? (
         <Card><Text style={styles.muted}>No application is ready for document upload yet.</Text></Card>
       ) : null}
+      <Modal visible={Boolean(selectedRequest)} transparent animationType="fade" onRequestClose={() => setRequestId(null)}>
+        <View style={styles.scrim}>
+          <View style={styles.requestCard} accessibilityViewIsModal>
+            <Text accessibilityRole="header" style={styles.reference}>More information needed</Text>
+            <Text style={styles.muted}>{selectedRequest?.application_number}</Text>
+            <ScrollView style={styles.requestBody}>
+              {selectedRequest?.customerRequest ? <Text style={styles.requestText}>{selectedRequest.customerRequest}</Text> : null}
+              {selectedRequest?.replacements?.map(({ type, reason }, index) => (
+                <View key={`${type}-${index}`} style={styles.requestItem}>
+                  <Text style={styles.groupTitle}>{labels[type] ?? type}</Text>
+                  <Text style={styles.requestText}>{reason || 'Please upload a replacement.'}</Text>
+                </View>
+              ))}
+              {!selectedRequest?.customerRequest && !selectedRequest?.replacements?.length ? (
+                <Text style={styles.requestText}>No request details are available here yet. Contact VoLTE Mobile support for the next step.</Text>
+              ) : null}
+            </ScrollView>
+            <Pressable accessibilityRole="button" onPress={() => setRequestId(null)} style={[styles.action, styles.upload]}>
+              <Text style={styles.actionText}>Close</Text>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
       {checklist?.applications.map(application => {
         const total = checklist.required.length;
         const receivedCount = checklist.required.filter(type => application.received.includes(type)).length;
@@ -115,6 +150,7 @@ export function FinancingDocuments() {
         function renderDocument(type: string) {
           const label = labels[type] ?? type;
           const received = application.received.includes(type);
+          const replacement = application.replacements?.some(item => item.type === type);
           const active = uploading?.applicationId === application.id && uploading.documentType === type;
           return (
             <View key={type} style={styles.documentRow}>
@@ -128,7 +164,7 @@ export function FinancingDocuments() {
                   onPress={() => void upload(application.id, type)}
                   style={({ pressed }) => [styles.action, styles.upload, pressed && styles.pressed]}
                 >
-                  <Text style={styles.actionText}>{active ? 'Uploading…' : 'Upload'}</Text>
+                  <Text style={styles.actionText}>{active ? 'Uploading…' : replacement ? 'Replace' : 'Upload'}</Text>
                 </Pressable>
               ) : <Text style={styles.muted}>Pending</Text>}
             </View>
@@ -142,7 +178,16 @@ export function FinancingDocuments() {
               <Text accessibilityRole="header" style={styles.reference}>
                 {application.application_number || 'Financing application'}
               </Text>
-              <Text accessibilityLiveRegion="polite" style={styles.stage}>{application.status}</Text>
+              {application.status === 'More information needed' || application.replacements?.length ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="More information needed. View request details"
+                  onPress={() => setRequestId(application.id)}
+                  style={styles.stageAction}
+                >
+                  <Text style={styles.stage}>More information needed · View details</Text>
+                </Pressable>
+              ) : <Text accessibilityLiveRegion="polite" style={styles.stage}>{application.status}</Text>}
               {total > 0 ? (
                 <View style={styles.progress}>
                   <Text style={styles.muted}>
@@ -155,7 +200,7 @@ export function FinancingDocuments() {
                 </View>
               ) : null}
             </View>
-            <View style={styles.content}>
+            {!collapsed ? <View style={styles.content}>
               {total > 0 ? (
                 <View>
                   <Text accessibilityRole="header" style={styles.groupTitle}>Required documents</Text>
@@ -169,7 +214,7 @@ export function FinancingDocuments() {
                 </View>
               ) : null}
               {application.canUpload ? <Text style={styles.muted}>PDF, JPG or PNG · up to 3 MB per file</Text> : null}
-            </View>
+            </View> : null}
           </View>
         );
       })}
@@ -179,6 +224,16 @@ export function FinancingDocuments() {
 
 const styles = StyleSheet.create({
   section: { gap: Spacing.sm },
+  sectionToggle: { flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
+  stageAction: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
+  scrim: { flex: 1, justifyContent: 'center', padding: Spacing.xl, backgroundColor: '#17192299' },
+  requestCard: {
+    width: '100%', maxWidth: 440, maxHeight: '80%', alignSelf: 'center',
+    padding: Spacing.lg, gap: Spacing.sm, borderRadius: Radius.lg, backgroundColor: Colors.background.surface,
+  },
+  requestBody: { flexGrow: 0 },
+  requestItem: { paddingVertical: Spacing.sm },
+  requestText: { color: Colors.text.primary, fontSize: Typography.size.bodySmall, lineHeight: Typography.lineHeight.bodySmall },
   heading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
   title: { flexShrink: 1, color: Colors.text.primary, fontSize: Typography.size.titleSmall, fontWeight: '700' },
   card: {
