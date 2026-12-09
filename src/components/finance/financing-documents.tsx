@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
+import { File } from 'expo-file-system';
 import { Card } from '@/components/ui/card';
 import { authenticatedCustomerFetch } from '@/lib/customer/customer-api';
 import { Colors, Radius, Spacing, Typography } from '@/theme/tokens';
@@ -65,14 +66,15 @@ export function FinancingDocuments() {
       });
       if (result.canceled) return;
       const asset = result.assets[0];
-      if (asset.size != null && asset.size > 3 * 1024 * 1024) {
+      const file = asset.file ?? new File(asset.uri);
+      if (file.size === 0) throw new Error('This file is empty or could not be read. Choose it again.');
+      if (file.size > 3 * 1024 * 1024) {
         throw new Error('Choose a file no larger than 3 MB.');
       }
       const body = new FormData();
       body.append('applicationId', applicationId);
       body.append('documentType', documentType);
-      if (asset.file) body.append('file', asset.file, asset.name);
-      else body.append('file', { uri: asset.uri, name: asset.name, type: asset.mimeType ?? 'application/octet-stream' } as unknown as Blob);
+      body.append('file', file, asset.name);
       const response = await authenticatedCustomerFetch(path, { method: 'POST', body });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'The document could not be uploaded.');
