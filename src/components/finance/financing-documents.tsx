@@ -1,11 +1,10 @@
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
-import { Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { authenticatedCustomerFetch } from '@/lib/customer/customer-api';
-import { Colors } from '@/theme/tokens';
+import { Colors, Radius, Spacing, Typography } from '@/theme/tokens';
 
 const path = '/api/public/customer-finance-documents';
 const labels: Record<string, string> = {
@@ -29,6 +28,7 @@ export function FinancingDocuments() {
   const [checklist, setChecklist] = useState<Checklist | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+  const [uploading, setUploading] = useState<{ applicationId: string; documentType: string } | null>(null);
 
   const load = useCallback(async () => {
     const response = await authenticatedCustomerFetch(path);
@@ -56,6 +56,7 @@ export function FinancingDocuments() {
 
   async function upload(applicationId: string, documentType: string) {
     setBusy(true);
+    setUploading({ applicationId, documentType });
     setMessage('');
     try {
       const result = await DocumentPicker.getDocumentAsync({
@@ -80,48 +81,137 @@ export function FinancingDocuments() {
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'The document could not be uploaded.');
     } finally {
+      setUploading(null);
       setBusy(false);
     }
   }
 
   return (
-    <Card>
-      <View style={{ gap: 12 }}>
-        <View style={{ backgroundColor: "#101426", borderRadius: 12, padding: 16, borderBottomWidth: 3, borderBottomColor: "#e52c86", gap: 5 }}>
-          <Text accessibilityRole="header" style={{ color: "#ffffff", fontSize: 19, fontWeight: "700" }}>Financing documents</Text>
-          <Text style={{ color: "#c1cada" }}>Upload your documents and track your application.</Text>
-        </View>
-        <Button label={checklist ? 'Refresh checklist' : 'View checklist'} variant="secondary"
-          disabled={busy} onPress={() => void refresh()} />
-        {message ? <Text accessibilityLiveRegion="polite" style={{ color: Colors.text.primary }}>{message}</Text> : null}
-        {checklist?.applications.length === 0 ? (
-          <Text style={{ color: Colors.text.primary }}>No application is ready for document upload yet.</Text>
-        ) : null}
-        {checklist?.applications.map(application => (
-          <View key={application.id} style={{ gap: 8, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: "#ccd3e1" }}>
-            <Text accessibilityRole="header" style={{ color: Colors.text.primary, fontWeight: '700' }}>
-              {application.application_number || 'Financing application'}
-            </Text>
-            <Text accessibilityLiveRegion="polite" style={{ color: "#9b1557", fontWeight: "700" }}>{application.status}</Text>
-            <Text style={{ color: Colors.text.primary }}>
-              {checklist.required.filter(type => application.received.includes(type)).length}/{checklist.required.length} required documents received
-            </Text>
-            {[...checklist.required, ...checklist.additional].map(type => {
-              const received = application.received.includes(type);
-              const status = received ? 'Received' : checklist.required.includes(type) ? 'Required' : 'Additional';
-              return (
-                <View key={type} style={{ gap: 4 }}>
-                  <Text style={{ color: Colors.text.primary }}>{labels[type] ?? type} · {status}</Text>
-                  {application.canUpload && !received ? (
-                    <Button label={`Upload ${labels[type] ?? type}`} variant="secondary" disabled={busy}
-                      onPress={() => void upload(application.id, type)} />
-                  ) : null}
-                </View>
-              );
-            })}
-          </View>
-        ))}
+    <View style={styles.section}>
+      <View style={styles.heading}>
+        <Text accessibilityRole="header" style={styles.title}>Financing documents</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={checklist ? 'Refresh document checklist' : 'Load document checklist'}
+          accessibilityState={{ disabled: busy }}
+          disabled={busy}
+          onPress={() => void refresh()}
+          style={({ pressed }) => [styles.action, pressed && styles.pressed]}
+        >
+          <Text style={styles.actionText}>{busy && !uploading ? 'Checking…' : checklist ? 'Refresh' : 'Load'}</Text>
+        </Pressable>
       </View>
-    </Card>
+      {message ? <Text accessibilityLiveRegion="polite" style={styles.feedback}>{message}</Text> : null}
+      {checklist?.applications.length === 0 ? (
+        <Card><Text style={styles.muted}>No application is ready for document upload yet.</Text></Card>
+      ) : null}
+      {checklist?.applications.map(application => {
+        const total = checklist.required.length;
+        const receivedCount = checklist.required.filter(type => application.received.includes(type)).length;
+        const progress: `${number}%` = total ? `${(receivedCount / total) * 100}%` : '0%';
+
+        function renderDocument(type: string) {
+          const label = labels[type] ?? type;
+          const received = application.received.includes(type);
+          const active = uploading?.applicationId === application.id && uploading.documentType === type;
+          return (
+            <View key={type} style={styles.documentRow}>
+              <Text style={styles.documentName}>{label}</Text>
+              {received ? <Text style={styles.received}>Received</Text> : application.canUpload ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Upload ${label}`}
+                  accessibilityState={{ busy: active, disabled: busy }}
+                  disabled={busy}
+                  onPress={() => void upload(application.id, type)}
+                  style={({ pressed }) => [styles.action, styles.upload, pressed && styles.pressed]}
+                >
+                  <Text style={styles.actionText}>{active ? 'Uploading…' : 'Upload'}</Text>
+                </Pressable>
+              ) : <Text style={styles.muted}>Pending</Text>}
+            </View>
+          );
+        }
+
+        return (
+          <View key={application.id} style={styles.card}>
+            <View style={styles.summary}>
+              <Text style={styles.muted}>Application reference</Text>
+              <Text accessibilityRole="header" style={styles.reference}>
+                {application.application_number || 'Financing application'}
+              </Text>
+              <Text accessibilityLiveRegion="polite" style={styles.stage}>{application.status}</Text>
+              {total > 0 ? (
+                <View style={styles.progress}>
+                  <Text style={styles.muted}>
+                    <Text style={styles.count}>{receivedCount} of {total}</Text> required documents received
+                  </Text>
+                  <View accessibilityRole="progressbar" accessibilityLabel="Required documents received"
+                    accessibilityValue={{ min: 0, max: total, now: receivedCount }} style={styles.track}>
+                    <View style={[styles.fill, { width: progress }]} />
+                  </View>
+                </View>
+              ) : null}
+            </View>
+            <View style={styles.content}>
+              {total > 0 ? (
+                <View>
+                  <Text accessibilityRole="header" style={styles.groupTitle}>Required documents</Text>
+                  {checklist.required.map(renderDocument)}
+                </View>
+              ) : null}
+              {checklist.additional.length > 0 ? (
+                <View>
+                  <Text accessibilityRole="header" style={styles.groupTitle}>Additional documents</Text>
+                  {checklist.additional.map(renderDocument)}
+                </View>
+              ) : null}
+              {application.canUpload ? <Text style={styles.muted}>PDF, JPG or PNG · up to 3 MB per file</Text> : null}
+            </View>
+          </View>
+        );
+      })}
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  section: { gap: Spacing.sm },
+  heading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Spacing.sm },
+  title: { flexShrink: 1, color: Colors.text.primary, fontSize: Typography.size.titleSmall, fontWeight: '700' },
+  card: {
+    backgroundColor: Colors.background.surface, borderRadius: Radius.lg,
+    borderWidth: 1, borderColor: Colors.border.default, overflow: 'hidden',
+  },
+  summary: {
+    backgroundColor: '#F9F4FA', borderTopWidth: 3, borderTopColor: Colors.brand.secondary,
+    borderBottomWidth: 1, borderBottomColor: Colors.border.default, padding: Spacing.lg, gap: Spacing.xs,
+  },
+  reference: { color: Colors.text.primary, fontSize: Typography.size.titleSmall, fontWeight: '700', letterSpacing: -0.3 },
+  stage: {
+    alignSelf: 'flex-start', backgroundColor: '#F2E2EC', color: '#86154D',
+    paddingHorizontal: Spacing.sm, paddingVertical: Spacing.xs, borderRadius: Radius.pill,
+    fontSize: Typography.size.caption, fontWeight: '700', marginTop: Spacing.xs,
+  },
+  progress: { marginTop: Spacing.sm, gap: Spacing.sm },
+  count: { color: Colors.text.primary, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  track: { height: 6, borderRadius: Radius.pill, overflow: 'hidden', backgroundColor: '#E6DCE9' },
+  fill: { height: '100%', borderRadius: Radius.pill, backgroundColor: Colors.brand.secondary },
+  content: { padding: Spacing.lg, gap: Spacing.lg },
+  groupTitle: { color: Colors.text.primary, fontSize: Typography.size.bodySmall, fontWeight: '700', marginBottom: Spacing.xs },
+  documentRow: {
+    flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between',
+    minHeight: 52, gap: Spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: Colors.border.default,
+  },
+  documentName: { flexShrink: 1, color: Colors.text.primary, fontSize: Typography.size.bodySmall, fontWeight: '500' },
+  muted: { color: '#535C70', fontSize: Typography.size.caption, lineHeight: Typography.lineHeight.caption },
+  received: { color: '#146140', fontSize: Typography.size.caption, fontWeight: '700' },
+  action: { minHeight: 44, justifyContent: 'center', paddingHorizontal: Spacing.sm, borderRadius: Radius.sm },
+  upload: { backgroundColor: '#F8EDF4' },
+  actionText: { color: '#86154D', fontSize: Typography.size.bodySmall, fontWeight: '700' },
+  pressed: { backgroundColor: '#F2DFEB' },
+  feedback: {
+    color: Colors.text.primary, backgroundColor: Colors.background.surface,
+    padding: Spacing.md, borderRadius: Radius.md, fontSize: Typography.size.bodySmall,
+  },
+});
