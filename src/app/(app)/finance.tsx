@@ -1,3 +1,4 @@
+import { DeviceFinanceOffer } from '@/components/finance/device-finance-offer';
 import { FinancingDocuments } from '@/components/finance/financing-documents';
 import { CheckoutPaymentMethods } from '@/components/ui/checkout-payment-methods';
 import {
@@ -244,6 +245,7 @@ export default function FinanceScreen() {
       description="Device payments and balances"
     >
       <FinancingDocuments />
+      {!loading && !failed ? <DeviceFinanceOffer devices={accounts.map(account => account.deviceName)} /> : null}
       {loading ? (
         <Card>
           <View
