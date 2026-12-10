@@ -2,6 +2,7 @@ import { FLOATING_FOOTER_HEIGHT, FloatingFooterInset } from '@/components/shell/
 import { useEffect } from 'react';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
 import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import { authenticatedCustomerFetch } from '@/lib/customer/customer-api';
 import { CustomerNotificationAlerts } from '@/lib/customer/customer-notifications';
 import {
   Redirect,
@@ -13,6 +14,7 @@ import {
   Text,
   StyleSheet,
   View,
+  Platform,
   type ColorValue,
 } from 'react-native';
 
@@ -65,6 +67,17 @@ export default function CustomerAppLayout() {
 
   const insets =
     useSafeAreaInsets();
+
+  const customerId = customer?.id;
+  useEffect(() => {
+    if (Platform.OS === 'web' || status !== 'authenticated' || !customerId) return;
+    const controller = new AbortController();
+    void authenticatedCustomerFetch('/api/public/customer-welcome-offer', {
+      method: 'POST',
+      signal: controller.signal,
+    }).catch(() => {});
+    return () => controller.abort();
+  }, [customerId, status]);
 
   const footerBottom = Math.max(insets.bottom, 8) + 4;
 
