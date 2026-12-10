@@ -411,6 +411,15 @@ export default function EsimScreen() {
     void loadEsims();
   }, [loadEsims]);
 
+  if (requestedSection === 'purchase') {
+    return (
+      <ShellScreen title="Purchase eSIM">
+        <EsimPurchase onReturn={() => void loadEsims()} />
+        <Button label="Back to Services" variant="secondary" onPress={() => router.navigate('/services')} />
+      </ShellScreen>
+    );
+  }
+
   return (
     <ShellScreen header={
       <View style={styles.hero}>

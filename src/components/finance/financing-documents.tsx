@@ -3,6 +3,7 @@ import { useFocusEffect } from 'expo-router';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import * as DocumentPicker from 'expo-document-picker';
 import { File } from 'expo-file-system';
+import { CreditReportConsent } from './credit-report-consent';
 import { Card } from '@/components/ui/card';
 import { authenticatedCustomerFetch } from '@/lib/customer/customer-api';
 import { Colors, Radius, Spacing, Typography } from '@/theme/tokens';
@@ -22,12 +23,14 @@ const labels: Record<string, string> = {
 type Checklist = {
   required: string[];
   additional: string[];
-  applications: { id: string; application_number: string | null; status: string; canUpload: boolean; received: string[]; replacements?: { type: string; reason: string | null }[]; customerRequest?: string | null }[];
+  consent?: { version: string; sections: { title: string; paragraphs: string[] }[] } | null;
+  applications: { id: string; application_number: string | null; status: string; canUpload: boolean; needsConsent?: boolean; received: string[]; replacements?: { type: string; reason: string | null }[]; customerRequest?: string | null }[];
 };
 
 export function FinancingDocuments() {
   const [checklist, setChecklist] = useState<Checklist | null>(null);
   const [collapsed, setCollapsed] = useState(false);
+  const [consentId, setConsentId] = useState<string | null>(null);
   const [requestId, setRequestId] = useState<string | null>(null);
   const selectedRequest = checklist?.applications.find(application => application.id === requestId);
   const [busy, setBusy] = useState(false);
@@ -59,6 +62,10 @@ export function FinancingDocuments() {
   }
 
   async function upload(applicationId: string, documentType: string) {
+    if (checklist?.applications.find(item => item.id === applicationId)?.needsConsent) {
+      setConsentId(applicationId);
+      return;
+    }
     setBusy(true);
     setUploading({ applicationId, documentType });
     setMessage('');
@@ -80,6 +87,11 @@ export function FinancingDocuments() {
       body.append('file', file, asset.name);
       const response = await authenticatedCustomerFetch(path, { method: 'POST', body });
       const data = await response.json();
+      if (data.code === 'CONSENT_REQUIRED') {
+        await load();
+        setConsentId(applicationId);
+        return;
+      }
       if (!response.ok) throw new Error(data.error || 'The document could not be uploaded.');
       await load();
       setMessage('Document received.');
@@ -118,6 +130,23 @@ export function FinancingDocuments() {
       {message ? <Text accessibilityLiveRegion="polite" style={styles.feedback}>{message}</Text> : null}
       {checklist?.applications.length === 0 ? (
         <Card><Text style={styles.muted}>No application is ready for document upload yet.</Text></Card>
+      ) : null}
+      {consentId && checklist?.consent ? (
+        <CreditReportConsent
+          key={`${consentId}:${checklist.consent.version}`}
+          version={checklist.consent.version}
+          sections={checklist.consent.sections}
+          onClose={() => setConsentId(null)}
+          onAccept={async version => {
+            const response = await authenticatedCustomerFetch(path, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ applicationId: consentId, version, channel: 'android', accepted: true }),
+            });
+            if (!response.ok) { await load(); throw new Error('Consent could not be saved.'); }
+            await load();
+          }}
+        />
       ) : null}
       <Modal visible={Boolean(selectedRequest)} transparent animationType="fade" onRequestClose={() => setRequestId(null)}>
         <View style={styles.scrim}>
