@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Image } from 'expo-image';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
 import { ShellScreen } from '@/components/shell/shell-screen';
 import { Button } from '@/components/ui/button';
@@ -223,6 +223,59 @@ function PointsCard() {
   );
 }
 
+type PartnerBanner = { id: string; name: string; imageUrl: string };
+
+function isPartnerBanner(value: unknown): value is PartnerBanner {
+  if (!value || typeof value !== 'object') return false;
+  const banner = value as Partial<PartnerBanner>;
+  return typeof banner.id === 'string' && typeof banner.name === 'string' &&
+    typeof banner.imageUrl === 'string' && banner.imageUrl.startsWith('https://');
+}
+
+function PartnerCarousel() {
+  const [partners, setPartners] = useState<PartnerBanner[]>([]);
+  const { width } = useWindowDimensions();
+
+  useFocusEffect(useCallback(() => {
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const response = await fetch(customerApiBaseUrl() + '/api/public/reward-partner-banners', {
+          signal: controller.signal,
+        });
+        if (!response.ok) return;
+        const result = await response.json();
+        if (!controller.signal.aborted && Array.isArray(result.partners)) {
+          setPartners(result.partners.filter(isPartnerBanner));
+        }
+      } catch {
+        // Rewards remains usable if partner banners cannot be loaded.
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, []));
+
+  if (!partners.length) return null;
+  const available = Math.max(0, width - 32);
+  const cardWidth = Math.min(420, partners.length === 1 ? available : Math.max(0, available - 28));
+  return (
+    <View style={styles.carousel}>
+      <Text accessibilityRole="header" style={styles.heading}>Rewards partners</Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={partners.length > 1}
+        accessibilityLabel="Browse Rewards partners" decelerationRate="fast"
+        snapToInterval={cardWidth + 12} contentContainerStyle={styles.carouselTrack}>
+        {partners.map(({ id, name, imageUrl }) => (
+          <View key={id} style={[styles.carouselCard, { width: cardWidth }]}>
+            <Image source={{ uri: imageUrl }} accessible={false} contentFit="cover" style={styles.carouselImage} />
+            <Text style={styles.carouselName}>{name}</Text>
+          </View>
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
+
 export default function RewardsScreen() {
   const router = useRouter();
   const [benefits, setBenefits] = useState<PartnerBenefit[]>([]);
@@ -257,6 +310,7 @@ export default function RewardsScreen() {
         <RewardsWordmark />
         <Text accessibilityRole="header" style={styles.dashboardTitle}>Rewards</Text>
         <PointsCard />
+        <PartnerCarousel />
       <Card>
         <View style={styles.section}>
           <Text accessibilityRole="header" style={styles.heading}>Partner benefits</Text>
@@ -285,6 +339,11 @@ export default function RewardsScreen() {
 }
 
 const styles = StyleSheet.create({
+  carousel: { gap: 10, marginVertical: 4 },
+  carouselTrack: { gap: 12, paddingBottom: 6 },
+  carouselCard: { overflow: 'hidden', borderRadius: 16, backgroundColor: '#151217' },
+  carouselImage: { width: '100%', aspectRatio: 16 / 9, backgroundColor: '#24212a' },
+  carouselName: { paddingHorizontal: 14, paddingVertical: 12, color: '#fff', fontWeight: '700', fontSize: 15 },
   dashboard: { backgroundColor: '#FFF', padding: 16, gap: 12 },
   dashboardTitle: { color: '#151217', fontSize: 28, fontWeight: '700' },
   wordmark: { color: '#151217', fontSize: 18, fontWeight: '700' },
