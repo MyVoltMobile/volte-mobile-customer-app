@@ -91,7 +91,7 @@ export default function DestinationGuide() {
 
   return (
     <ShellScreen appearance="dark-edge">
-      <View style={[styles.hero, { minHeight: Math.max(420, height - insets.top - insets.bottom - 78) }]}>
+      <View style={[styles.hero, { minHeight: Math.min(420, Math.max(280, (height - insets.top - insets.bottom) * 0.46)) }]}>
         {!open && <StatusBar style="light" />}
         {cover !== undefined && (
           <Image source={cover}
@@ -106,8 +106,8 @@ export default function DestinationGuide() {
           <Text style={styles.subtitle}>Destination Guide</Text>
           <Text accessibilityRole="header" style={styles.title}>{state === 'ready' && selected ? countryName(selected) : 'Where are you headed?'}</Text>
           <Text style={styles.subtitle}>{state === 'ready' && selected ? 'Covered by your eSIM' : 'Explore countries covered by your eSIMs.'}</Text>
-          {state === 'ready' && selected && <Pressable accessibilityRole="button" style={styles.explore} onPress={() => void openGuide()}>
-            <Text style={styles.exploreLabel}>Explore destination</Text>
+          {(selected || !esimId) && <Pressable accessibilityRole="button" style={styles.explore} onPress={() => void openGuide()}>
+            <Text style={styles.exploreLabel}>{selected ? 'Explore destination' : 'Browse the map'}</Text>
             <Text accessible={false} style={styles.backLabel}>›</Text>
           </Pressable>}
         </View>
@@ -148,19 +148,7 @@ export default function DestinationGuide() {
           </View>
         </Card>
       )}
-      {state === 'ready' && !esimId && countries.length === 0 && (
-        <Card>
-          <View style={styles.section}>
-            <Text accessibilityRole="header" style={styles.heading}>
-              {selected ? countryName(selected) : 'Browse a city'}
-            </Text>
-            <Text style={styles.body}>Find attractions, restaurants and stays on the VoLTE Mobile map.</Text>
-            <Button label="Explore destination" onPress={() => void openGuide()} />
-            {mapError && !open && <Text accessibilityLiveRegion="polite" style={styles.body}>The guide could not be opened.</Text>}
-          </View>
-        </Card>
-      )}
-      {mapError && !open && selected && <Text accessibilityLiveRegion="polite" style={styles.body}>The guide could not be opened.</Text>}
+      {mapError && !open && <Text accessibilityLiveRegion="polite" style={styles.body}>The guide could not be opened.</Text>}
       </View>
       {Platform.OS !== 'web' && open && (
         <Modal visible animationType="slide" onRequestClose={() => setOpen(false)}>
