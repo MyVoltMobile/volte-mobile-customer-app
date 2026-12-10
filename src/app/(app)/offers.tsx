@@ -150,16 +150,34 @@ function OfferCard({ offer, busy, submit }: {
   return (
     <Card>
       <View style={styles.content}>
-        <Text style={styles.title}>{offer.deviceName || 'Device trade-up'}</Text>
-        <Text style={styles.detail}>Current monthly payment · {money(offer.currentMonthlyCents)}</Text>
-        {offer.subjectToAvailability && <Text style={styles.detail}>Subject to stock availability</Text>}
+        <View style={styles.offerHero}>
+          <Text style={styles.offerEyebrow}>Device Trade-up</Text>
+          <Text accessibilityRole="header" style={styles.offerTitle}>{offer.deviceName || 'Your upgrade offer'}</Text>
+          <View style={styles.currentPayment}>
+            <Text style={styles.heroDetail}>Current monthly payment</Text>
+            <Text style={styles.heroAmount}>{money(offer.currentMonthlyCents)}</Text>
+          </View>
+          {offer.subjectToAvailability && <Text style={styles.stockNote}>Subject to stock availability</Text>}
+        </View>
+        <Text accessibilityRole="header" style={styles.title}>
+          {offer.selectedOptionId ? 'Your selected plan' : 'Compare payment plans'}
+        </Text>
 
         {(offer.selectedOptionId ? (selected ? [selected] : []) : offer.options).map((option) => (
-          <View key={option.id} style={styles.option}>
-            <Text style={styles.title}>{money(option.monthlyPaymentCents)} / month</Text>
-            <Text style={styles.detail}>{option.termMonths} months · {money(option.dueTodayCents)} upfront</Text>
-            <Text style={styles.detail}>Total payable · {money(option.totalPayableCents)}</Text>
-            {offer.selectedOptionId ? <Text style={styles.detail}>Selected option</Text> : (
+          <View key={option.id} style={styles.plan}>
+            <Text style={styles.term}>{option.termMonths}-month term</Text>
+            <Text style={styles.monthly}>{money(option.monthlyPaymentCents)}<Text style={styles.detail}> / month</Text></Text>
+            <View style={styles.planFigures}>
+              <View style={styles.figure}>
+                <Text style={styles.detail}>Due upfront</Text>
+                <Text style={styles.figureAmount}>{money(option.dueTodayCents)}</Text>
+              </View>
+              <View style={styles.figure}>
+                <Text style={styles.detail}>Total payable</Text>
+                <Text style={styles.figureAmount}>{money(option.totalPayableCents)}</Text>
+              </View>
+            </View>
+            {!offer.selectedOptionId && (
               <Button label="Choose this option" variant="secondary" disabled={busy} onPress={() => {
                 Alert.alert('Choose this payment option?', 'Your selection will be saved before you confirm your finance details.', [
                   { text: 'Cancel', style: 'cancel' },
@@ -279,6 +297,22 @@ export default function OffersScreen() {
 const styles = StyleSheet.create({
   content: { gap: Spacing.md },
   option: { gap: Spacing.sm, padding: Spacing.md, borderRadius: 14, backgroundColor: Colors.background.subtle },
+  offerHero: { borderRadius: 16, borderTopWidth: 3, borderTopColor: Colors.brand.secondary,
+    padding: Spacing.lg, gap: Spacing.sm, backgroundColor: '#191424' },
+  offerEyebrow: { color: '#EABCD5', fontSize: 13, fontWeight: '700' },
+  offerTitle: { color: '#FFF', fontSize: 24, fontWeight: '800' },
+  currentPayment: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 6,
+    borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#69576B', paddingTop: Spacing.sm },
+  heroDetail: { color: '#DDD1DE', fontSize: 13 },
+  heroAmount: { color: '#FFF', fontSize: 14, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  stockNote: { color: '#F0D3A4', fontSize: 13 },
+  plan: { gap: Spacing.sm, padding: Spacing.md, borderRadius: 14, borderWidth: 1,
+    borderColor: Colors.border.default, backgroundColor: Colors.background.subtle },
+  term: { color: Colors.text.secondary, fontSize: 13, fontWeight: '700' },
+  monthly: { color: Colors.text.primary, fontSize: 22, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  planFigures: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.sm },
+  figure: { flexGrow: 1, flexBasis: 104, gap: 2 },
+  figureAmount: { color: Colors.text.primary, fontSize: 14, fontWeight: '700', fontVariant: ['tabular-nums'] },
   pageTitle: { fontSize: 24, fontWeight: '600', color: Colors.text.primary },
   empty: { gap: Spacing.sm, paddingVertical: Spacing.xxl, alignItems: 'center' },
   art: { height: 204, width: '100%', alignItems: 'center', justifyContent: 'center' },
