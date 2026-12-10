@@ -217,7 +217,33 @@ function OfferCard({ offer, busy, submit }: {
   );
 }
 
+type WelcomeOffer = { headline: string; description: string | null; cta_label: string | null; cta_url: string | null };
+
+function safeOfferLink(value: string | null) {
+  if (!value) return null;
+  const relative = value.startsWith('/') && !value.startsWith('//') && !value.includes('\\');
+  const candidate = relative ? 'https://voltemobile.com' + value : value;
+  try {
+    const url = new URL(candidate);
+    return url.protocol === 'https:' && !url.username && !url.password ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function OffersScreen() {
+  const [welcome, setWelcome] = useState<WelcomeOffer | null>(null);
+  useFocusEffect(useCallback(() => {
+    const controller = new AbortController();
+    void authenticatedCustomerFetch('/api/public/customer-welcome-offer', { signal: controller.signal })
+      .then(async response => response.ok ? await response.json() : null)
+      .then(result => {
+        if (!controller.signal.aborted) setWelcome(typeof result?.offer?.headline === 'string' ? result.offer : null);
+      }).catch(() => {
+        if (!controller.signal.aborted) setWelcome(null);
+      });
+    return () => controller.abort();
+  }, []));
   const [offers, setOffers] = useState<Offer[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -266,10 +292,22 @@ export default function OffersScreen() {
     }
   }
 
+  const offerLink = safeOfferLink(welcome?.cta_url ?? null);
+
   return (
-    <ShellScreen appearance={!loading && !loadError && !offers.length ? 'dark' : 'light'}
-      header={<Text accessibilityRole="header" style={[styles.pageTitle, !loading && !loadError && !offers.length && styles.emptyTitle]}>Your Offers</Text>}>
+    <ShellScreen appearance={!welcome && !loading && !loadError && !offers.length ? 'dark' : 'light'}
+      header={<Text accessibilityRole="header" style={[styles.pageTitle, !welcome && !loading && !loadError && !offers.length && styles.emptyTitle]}>Your Offers</Text>}>
       <View style={styles.content}>
+        {welcome && <Card>
+          <View style={styles.offerHero}>
+            <Text style={styles.offerEyebrow}>Your offer is ready</Text>
+            <Text accessibilityRole="header" style={styles.offerTitle}>{welcome.headline}</Text>
+            {!!welcome.description && <Text style={styles.heroDetail}>{welcome.description}</Text>}
+            {offerLink && <Button label={welcome.cta_label || 'View offer'} onPress={() => {
+              void Linking.openURL(offerLink).catch(() => Alert.alert('Unable to open the offer'));
+            }} />}
+          </View>
+        </Card>}
         {loading && <ActivityIndicator accessibilityLabel="Loading your offers" />}
         {!loading && !!loadError && <Card>
           <View style={styles.content}>
@@ -280,7 +318,7 @@ export default function OffersScreen() {
         {!!actionError && <Text accessibilityLiveRegion="polite" style={styles.detail}>{actionError}</Text>}
         {!loading && !loadError && (offers.length ? offers.map((offer) => (
           <OfferCard key={offer.id} offer={offer} busy={busy} submit={(suffix, body) => void submit(suffix, body)} />
-        )) : <View style={styles.empty}>
+        )) : !welcome && <View style={styles.empty}>
           <View accessible={false} importantForAccessibility="no-hide-descendants" style={styles.art}>
             <View style={[styles.artCard, styles.artBack]}><View style={styles.backRing} /></View>
             <View style={[styles.artCard, styles.artFront]}><View style={styles.frontRing} /></View>
