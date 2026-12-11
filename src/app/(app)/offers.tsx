@@ -218,7 +218,14 @@ function OfferCard({ offer, busy, submit }: {
   );
 }
 
-type WelcomeOffer = { headline: string; description: string | null; cta_label: string | null; cta_url: string | null };
+type WelcomeOffer = {
+  id: string;
+  headline: string;
+  description: string | null;
+  cta_label: string | null;
+  cta_url: string | null;
+  firstInstallmentWaiver?: { acceptedAt: string | null } | null;
+};
 
 function safeOfferLink(value: string | null) {
   if (!value) return null;
@@ -281,6 +288,35 @@ function useWelcomeCatalogueProduct(slug: string | undefined) {
 
 export default function OffersScreen() {
   const [welcome, setWelcome] = useState<WelcomeOffer | null>(null);
+  const accepting = useRef(false);
+  const [claimBusy, setClaimBusy] = useState(false);
+  const [claimError, setClaimError] = useState('');
+  const waiver = welcome?.firstInstallmentWaiver;
+
+  async function acceptWelcomeOffer() {
+    if (!welcome?.id || !waiver || waiver.acceptedAt || accepting.current) return;
+    accepting.current = true;
+    setClaimBusy(true);
+    setClaimError('');
+    const id = welcome.id;
+    try {
+      const response = await authenticatedCustomerFetch('/api/public/customer-welcome-offer', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ productId: id }),
+      });
+      const result = await response.json();
+      if (!response.ok || typeof result.acceptedAt !== 'string') {
+        throw new Error(result.error || 'Your acceptance could not be saved.');
+      }
+      setWelcome(current => current?.id === id ? { ...current, firstInstallmentWaiver: { acceptedAt: result.acceptedAt } } : current);
+    } catch (error) {
+      setClaimError(error instanceof Error ? error.message : 'Your acceptance could not be saved.');
+    } finally {
+      accepting.current = false;
+      setClaimBusy(false);
+    }
+  }
   useFocusEffect(useCallback(() => {
     const controller = new AbortController();
     void authenticatedCustomerFetch('/api/public/customer-welcome-offer', { signal: controller.signal })
@@ -359,8 +395,12 @@ export default function OffersScreen() {
               contentFit="contain" style={styles.welcomePhoto} />
           </View>}
           <View style={styles.welcomeCopy}>
-            <Text style={styles.welcomeEyebrow}>Your offer is ready</Text>
+            <Text style={styles.welcomeEyebrow}>{waiver?.acceptedAt ? 'Offer accepted' : 'Your offer is ready'}</Text>
             <Text accessibilityRole="header" style={styles.welcomeTitle}>{welcome.headline}</Text>
+            {waiver && <View style={styles.waiverCallout}>
+              <Text style={styles.waiverHeadline}>First monthly payment waived</Text>
+              <Text style={styles.welcomeDetail}>Applies to the first scheduled instalment if financing is approved. The deposit remains due.</Text>
+            </View>}
             {!!catalogueProduct?.description && <Text style={styles.welcomeDetail} numberOfLines={3}>
               {catalogueProduct.description}
             </Text>}
@@ -388,7 +428,10 @@ export default function OffersScreen() {
               </View>}
             </View>}
             {!!welcome.description && <Text style={styles.welcomeDetail}>{welcome.description}</Text>}
-            {offerLink && <Button label={welcome.cta_label || 'View offer'} onPress={() => {
+            {waiver && !waiver.acceptedAt && <Button label={claimBusy ? 'Accepting…' : 'Accept offer'}
+              disabled={claimBusy} onPress={() => void acceptWelcomeOffer()} />}
+            {!!claimError && <Text accessibilityLiveRegion="polite" style={styles.welcomeDetail}>{claimError}</Text>}
+            {(!waiver || waiver.acceptedAt) && offerLink && <Button label={welcome.cta_label || 'View offer'} onPress={() => {
               void Linking.openURL(offerLink).catch(() => Alert.alert('Unable to open the offer'));
             }} />}
           </View>
@@ -436,6 +479,8 @@ const styles = StyleSheet.create({
   welcomeEyebrow: { color: '#8B245F', fontSize: 13, fontWeight: '700' },
   welcomeTitle: { color: '#181B22', fontSize: 25, fontWeight: '800', letterSpacing: -0.55 },
   welcomeDetail: { color: '#48515F', fontSize: 14, lineHeight: 21, marginBottom: 4 },
+  waiverCallout: { gap: 5, padding: 13, borderRadius: 12, backgroundColor: '#F9EAF3' },
+  waiverHeadline: { color: '#7A194E', fontSize: 17, fontWeight: '800' },
   offerHero: { borderRadius: 16, borderTopWidth: 3, borderTopColor: Colors.brand.secondary,
     padding: Spacing.lg, gap: Spacing.sm, backgroundColor: '#191424' },
   offerEyebrow: { color: '#EABCD5', fontSize: 13, fontWeight: '700' },
