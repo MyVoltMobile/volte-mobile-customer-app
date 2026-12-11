@@ -8,7 +8,7 @@ import {
 } from 'react';
 
 import * as WebBrowser from 'expo-web-browser';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 
 import {
   ActivityIndicator,
@@ -161,6 +161,8 @@ function FinanceCard({
 }
 
 export default function FinanceScreen() {
+  const { offerDevice } = useLocalSearchParams<{ offerDevice?: string }>();
+  const offeredDevice = typeof offerDevice === 'string' ? offerDevice : undefined;
   const [
     accounts,
     setAccounts,
@@ -244,8 +246,16 @@ export default function FinanceScreen() {
       title="Finance"
       description="Device payments and balances"
     >
+      {offeredDevice && (
+        <Card>
+          <View style={{ gap: 6 }}>
+            <Text accessibilityRole="header" style={styles.rowValue}>{offeredDevice}</Text>
+            <Text style={styles.helper}>Your financing checklist appears here when your application is ready for document upload.</Text>
+          </View>
+        </Card>
+      )}
       <FinancingDocuments />
-      {!loading && !failed ? <DeviceFinanceOffer devices={accounts.map(account => account.deviceName)} /> : null}
+      {!offeredDevice && !loading && !failed ? <DeviceFinanceOffer devices={accounts.map(account => account.deviceName)} /> : null}
       {loading ? (
         <Card>
           <View

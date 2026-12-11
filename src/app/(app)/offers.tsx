@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image } from 'expo-image';
 import * as DocumentPicker from 'expo-document-picker';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { ActivityIndicator, Alert, Linking, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
@@ -435,7 +435,10 @@ export default function OffersScreen() {
             {waiver && !waiver.acceptedAt && !waiverExpired && <Button label={claimBusy ? 'Accepting…' : 'Accept offer'}
               disabled={claimBusy} onPress={() => void acceptWelcomeOffer()} />}
             {!!claimError && <Text accessibilityLiveRegion="polite" style={styles.welcomeDetail}>{claimError}</Text>}
-            {(!waiver || waiver.acceptedAt) && offerLink && <Button label={welcome.cta_label || 'View offer'} onPress={() => {
+            {waiver?.acceptedAt && <Button label="Continue to financing" onPress={() => {
+              router.push({ pathname: '/(app)/finance', params: { offerDevice: welcome.headline } });
+            }} />}
+            {!waiver && offerLink && <Button label={welcome.cta_label || 'View offer'} onPress={() => {
               void Linking.openURL(offerLink).catch(() => Alert.alert('Unable to open the offer'));
             }} />}
           </View>

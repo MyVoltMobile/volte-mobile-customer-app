@@ -20,7 +20,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.voltemobile.app",
-      "versionCode": 32
+      "versionCode": 33
     },
     "web": {
       "output": "static",
