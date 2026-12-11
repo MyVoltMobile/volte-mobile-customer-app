@@ -413,21 +413,40 @@ export default function OffersScreen() {
     <ShellScreen appearance={!welcome && !loading && !loadError && !offers.length ? 'dark' : 'light'}
       header={<Text accessibilityRole="header" style={[styles.pageTitle, !welcome && !loading && !loadError && !offers.length && styles.emptyTitle]}>Your Offers</Text>}>
       <View style={styles.content}>
-        {welcome && <View style={styles.welcomeCard}>
+        {welcome && waiver?.acceptedAt && (
+          <View style={[styles.welcomeCard, styles.acceptedCard]}>
+            <View accessible={false} importantForAccessibility="no-hide-descendants" style={styles.giftStage}>
+              <View style={[styles.giftSpark, styles.giftSparkLeft]} />
+              <View style={[styles.giftSpark, styles.giftSparkRight]} />
+              <View style={styles.giftOpening} />
+              <View style={styles.giftBox}><View style={styles.giftRibbon} /></View>
+              <View style={styles.giftLid}><View style={styles.giftRibbon} /></View>
+            </View>
+            <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={styles.acceptedTitle}>Congratulations!</Text>
+            <Text style={styles.acceptedDevice}>{welcome.headline}</Text>
+            <Text style={styles.acceptedCopy}>Your J$0 first device instalment offer is saved. Continue to financing to take the next step.</Text>
+            <Text style={styles.waiverFinePrint}>Subject to approval on a 12-month or longer plan. Deposit and add-ons remain due.</Text>
+            {!!claimError && <Text accessibilityLiveRegion="polite" style={styles.welcomeDetail}>{claimError}</Text>}
+            <Button label={claimBusy ? 'Opening application…' : 'Continue to financing'}
+              disabled={claimBusy} onPress={() => void startWaiverApplication()} />
+          </View>
+        )}
+        {welcome && !waiver?.acceptedAt && <View style={styles.welcomeCard}>
           {!!catalogueProduct?.image && <View style={styles.welcomePhotoPanel}>
             <Image source={{ uri: catalogueProduct.image }}
               accessible accessibilityLabel={welcome.headline}
               contentFit="contain" style={styles.welcomePhoto} />
           </View>}
           <View style={styles.welcomeCopy}>
-            <Text style={styles.welcomeEyebrow}>{waiver?.acceptedAt ? 'Offer accepted' : waiverExpired ? 'Offer expired' : 'Your offer is ready'}</Text>
+            <Text style={styles.welcomeEyebrow}>{waiverExpired ? 'Offer expired' : 'Your offer is ready'}</Text>
             <Text accessibilityRole="header" style={styles.welcomeTitle}>{welcome.headline}</Text>
             {waiver && <View style={styles.waiverCallout}>
-              <Text style={styles.waiverHeadline}>First device instalment waived</Text>
-              <Text style={styles.welcomeDetail}>Applies to approved financing for 12 months or longer. Your deposit and any add-on charges remain due.</Text>
-              {!waiver.acceptedAt && <Text style={styles.welcomeDetail}>
+              <Text style={styles.waiverAmount}>J$0</Text>
+              <Text style={styles.waiverHeadline}>on your first device instalment</Text>
+              <Text style={styles.waiverFinePrint}>Subject to approval on a 12-month or longer plan. Deposit and add-ons remain due.</Text>
+              <Text style={styles.waiverFinePrint}>
                 {waiverExpired ? 'The 30-day acceptance window has ended.' : 'Accept within 30 days of receiving this offer.'}
-              </Text>}
+              </Text>
             </View>}
             {!!catalogueProduct?.description && <Text style={styles.welcomeDetail} numberOfLines={3}>
               {catalogueProduct.description}
@@ -459,8 +478,6 @@ export default function OffersScreen() {
             {waiver && !waiver.acceptedAt && !waiverExpired && <Button label={claimBusy ? 'Accepting…' : 'Accept offer'}
               disabled={claimBusy} onPress={() => void acceptWelcomeOffer()} />}
             {!!claimError && <Text accessibilityLiveRegion="polite" style={styles.welcomeDetail}>{claimError}</Text>}
-            {waiver?.acceptedAt && <Button label={claimBusy ? 'Opening application…' : 'Continue to financing'}
-              disabled={claimBusy} onPress={() => void startWaiverApplication()} />}
             {!waiver && offerLink && <Button label={welcome.cta_label || 'View offer'} onPress={() => {
               void Linking.openURL(offerLink).catch(() => Alert.alert('Unable to open the offer'));
             }} />}
@@ -510,7 +527,24 @@ const styles = StyleSheet.create({
   welcomeTitle: { color: '#181B22', fontSize: 25, fontWeight: '800', letterSpacing: -0.55 },
   welcomeDetail: { color: '#48515F', fontSize: 14, lineHeight: 21, marginBottom: 4 },
   waiverCallout: { gap: 5, padding: 13, borderRadius: 12, backgroundColor: '#F9EAF3' },
+  waiverAmount: { color: '#891753', fontSize: 49, lineHeight: 56, fontWeight: '900', letterSpacing: -2 },
   waiverHeadline: { color: '#7A194E', fontSize: 17, fontWeight: '800' },
+  waiverFinePrint: { color: '#5F4355', fontSize: 12, lineHeight: 17 },
+  acceptedCard: { backgroundColor: '#FCF5F9', borderColor: '#ECD3E1', padding: Spacing.lg, gap: 12 },
+  acceptedTitle: { color: '#681443', textAlign: 'center', fontSize: 29, fontWeight: '800' },
+  acceptedDevice: { color: '#211921', textAlign: 'center', fontSize: 17, fontWeight: '700' },
+  acceptedCopy: { color: '#423343', textAlign: 'center', fontSize: 15, lineHeight: 22 },
+  giftStage: { alignSelf: 'center', width: 176, height: 128 },
+  giftBox: { position: 'absolute', top: 70, left: 44, width: 94, height: 53,
+    borderBottomLeftRadius: 12, borderBottomRightRadius: 12, backgroundColor: '#B81969', overflow: 'hidden' },
+  giftOpening: { position: 'absolute', top: 59, left: 44, width: 94, height: 22, borderRadius: 9, backgroundColor: '#691344' },
+  giftLid: { position: 'absolute', top: 29, left: 32, width: 108, height: 22,
+    borderRadius: 6, backgroundColor: '#E74797', transform: [{ rotate: '-16deg' }], overflow: 'hidden' },
+  giftRibbon: { alignSelf: 'center', width: 17, height: '100%', backgroundColor: '#F9C3DF' },
+  giftSpark: { position: 'absolute', width: 10, height: 10, borderRadius: 2,
+    backgroundColor: '#C44986', transform: [{ rotate: '45deg' }] },
+  giftSparkLeft: { top: 45, left: 13 },
+  giftSparkRight: { top: 16, right: 22 },
   offerHero: { borderRadius: 16, borderTopWidth: 3, borderTopColor: Colors.brand.secondary,
     padding: Spacing.lg, gap: Spacing.sm, backgroundColor: '#191424' },
   offerEyebrow: { color: '#EABCD5', fontSize: 13, fontWeight: '700' },
