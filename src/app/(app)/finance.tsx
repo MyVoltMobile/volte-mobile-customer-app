@@ -250,7 +250,7 @@ export default function FinanceScreen() {
         <Card>
           <View style={{ gap: 6 }}>
             <Text accessibilityRole="header" style={styles.rowValue}>{offeredDevice}</Text>
-            <Text style={styles.helper}>Your financing checklist appears here when your application is ready for document upload.</Text>
+            <Text style={styles.helper}>Application started. Your document checklist will appear here once VoLTE Mobile completes the profile review.</Text>
           </View>
         </Card>
       )}

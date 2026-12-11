@@ -318,6 +318,30 @@ export default function OffersScreen() {
       setClaimBusy(false);
     }
   }
+  async function startWaiverApplication() {
+    if (!welcome?.id || !waiver?.acceptedAt || accepting.current) return;
+    accepting.current = true;
+    setClaimBusy(true);
+    setClaimError('');
+    try {
+      const response = await authenticatedCustomerFetch('/api/public/customer-welcome-offer', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ productId: welcome.id }),
+      });
+      const result = await response.json();
+      if (!response.ok || typeof result.applicationId !== 'string') {
+        throw new Error(result.error || 'Your financing application could not be started.');
+      }
+      router.push({ pathname: '/(app)/finance', params: { offerDevice: welcome.headline } });
+    } catch (error) {
+      setClaimError(error instanceof Error ? error.message : 'Your financing application could not be started.');
+    } finally {
+      accepting.current = false;
+      setClaimBusy(false);
+    }
+  }
+
   useFocusEffect(useCallback(() => {
     const controller = new AbortController();
     void authenticatedCustomerFetch('/api/public/customer-welcome-offer', { signal: controller.signal })
@@ -435,9 +459,8 @@ export default function OffersScreen() {
             {waiver && !waiver.acceptedAt && !waiverExpired && <Button label={claimBusy ? 'Accepting…' : 'Accept offer'}
               disabled={claimBusy} onPress={() => void acceptWelcomeOffer()} />}
             {!!claimError && <Text accessibilityLiveRegion="polite" style={styles.welcomeDetail}>{claimError}</Text>}
-            {waiver?.acceptedAt && <Button label="Continue to financing" onPress={() => {
-              router.push({ pathname: '/(app)/finance', params: { offerDevice: welcome.headline } });
-            }} />}
+            {waiver?.acceptedAt && <Button label={claimBusy ? 'Opening application…' : 'Continue to financing'}
+              disabled={claimBusy} onPress={() => void startWaiverApplication()} />}
             {!waiver && offerLink && <Button label={welcome.cta_label || 'View offer'} onPress={() => {
               void Linking.openURL(offerLink).catch(() => Alert.alert('Unable to open the offer'));
             }} />}
