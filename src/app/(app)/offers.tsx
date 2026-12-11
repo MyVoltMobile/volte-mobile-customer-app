@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
+import { Image } from 'expo-image';
 import * as DocumentPicker from 'expo-document-picker';
 import { useFocusEffect } from 'expo-router';
 import { ActivityIndicator, Alert, Linking, StyleSheet, Text, View } from 'react-native';
@@ -293,21 +294,30 @@ export default function OffersScreen() {
   }
 
   const offerLink = safeOfferLink(welcome?.cta_url ?? null);
+  const hasA57Photo = offerLink && new URL(offerLink).pathname === '/shop/samsung-galaxy-a57-5g';
+  const showEmpty = !welcome && !offers.length && !loading && !loadError;
 
   return (
     <ShellScreen appearance={!welcome && !loading && !loadError && !offers.length ? 'dark' : 'light'}
       header={<Text accessibilityRole="header" style={[styles.pageTitle, !welcome && !loading && !loadError && !offers.length && styles.emptyTitle]}>Your Offers</Text>}>
       <View style={styles.content}>
-        {welcome && <Card>
-          <View style={styles.offerHero}>
-            <Text style={styles.offerEyebrow}>Your offer is ready</Text>
-            <Text accessibilityRole="header" style={styles.offerTitle}>{welcome.headline}</Text>
-            {!!welcome.description && <Text style={styles.heroDetail}>{welcome.description}</Text>}
+        {welcome && <View style={styles.welcomeCard}>
+          {hasA57Photo && <Image
+            source={require('../../../assets/images/welcome-galaxy-a57-gray.webp')}
+            accessibilityLabel="Grey Galaxy A57 5G being used to take a photo"
+            accessible
+            contentFit="cover"
+            style={styles.welcomePhoto}
+          />}
+          <View style={styles.welcomeCopy}>
+            <Text style={styles.welcomeEyebrow}>Your offer is ready</Text>
+            <Text accessibilityRole="header" style={styles.welcomeTitle}>{welcome.headline}</Text>
+            {!!welcome.description && <Text style={styles.welcomeDetail}>{welcome.description}</Text>}
             {offerLink && <Button label={welcome.cta_label || 'View offer'} onPress={() => {
               void Linking.openURL(offerLink).catch(() => Alert.alert('Unable to open the offer'));
             }} />}
           </View>
-        </Card>}
+        </View>}
         {loading && <ActivityIndicator accessibilityLabel="Loading your offers" />}
         {!loading && !!loadError && <Card>
           <View style={styles.content}>
@@ -326,7 +336,8 @@ export default function OffersScreen() {
           <Text accessibilityRole="header" style={styles.emptyTitle}>No offers available yet</Text>
           <Text style={styles.emptyMessage}>New offers will appear here.</Text>
         </View>)}
-        <Button label="Explore VoLTE Mobile" onPress={() => void Linking.openURL('https://voltemobile.com/shop').catch(() => {})} />
+        {showEmpty && <Button label="Explore VoLTE Mobile"
+          onPress={() => void Linking.openURL('https://voltemobile.com/shop').catch(() => {})} />}
       </View>
     </ShellScreen>
   );
@@ -335,6 +346,12 @@ export default function OffersScreen() {
 const styles = StyleSheet.create({
   content: { gap: Spacing.md },
   option: { gap: Spacing.sm, padding: Spacing.md, borderRadius: 14, backgroundColor: Colors.background.subtle },
+  welcomeCard: { overflow: 'hidden', borderRadius: 22, borderWidth: 1, borderColor: '#DCE0E7', backgroundColor: '#FFFFFF' },
+  welcomePhoto: { width: '100%', aspectRatio: 1.5, backgroundColor: '#E5E6E8' },
+  welcomeCopy: { padding: Spacing.lg, gap: 12 },
+  welcomeEyebrow: { color: '#8B245F', fontSize: 13, fontWeight: '700' },
+  welcomeTitle: { color: '#181B22', fontSize: 25, fontWeight: '800', letterSpacing: -0.55 },
+  welcomeDetail: { color: '#48515F', fontSize: 14, lineHeight: 21, marginBottom: 4 },
   offerHero: { borderRadius: 16, borderTopWidth: 3, borderTopColor: Colors.brand.secondary,
     padding: Spacing.lg, gap: Spacing.sm, backgroundColor: '#191424' },
   offerEyebrow: { color: '#EABCD5', fontSize: 13, fontWeight: '700' },
