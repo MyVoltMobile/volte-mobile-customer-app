@@ -224,7 +224,7 @@ type WelcomeOffer = {
   description: string | null;
   cta_label: string | null;
   cta_url: string | null;
-  firstInstallmentWaiver?: { acceptedAt: string | null } | null;
+  firstInstallmentWaiver?: { acceptedAt: string | null; expiresAt?: string } | null;
 };
 
 function safeOfferLink(value: string | null) {
@@ -292,9 +292,10 @@ export default function OffersScreen() {
   const [claimBusy, setClaimBusy] = useState(false);
   const [claimError, setClaimError] = useState('');
   const waiver = welcome?.firstInstallmentWaiver;
+  const waiverExpired = !waiver?.acceptedAt && !!waiver?.expiresAt && Date.now() >= Date.parse(waiver.expiresAt);
 
   async function acceptWelcomeOffer() {
-    if (!welcome?.id || !waiver || waiver.acceptedAt || accepting.current) return;
+    if (!welcome?.id || !waiver || waiver.acceptedAt || waiverExpired || accepting.current) return;
     accepting.current = true;
     setClaimBusy(true);
     setClaimError('');
@@ -309,7 +310,7 @@ export default function OffersScreen() {
       if (!response.ok || typeof result.acceptedAt !== 'string') {
         throw new Error(result.error || 'Your acceptance could not be saved.');
       }
-      setWelcome(current => current?.id === id ? { ...current, firstInstallmentWaiver: { acceptedAt: result.acceptedAt } } : current);
+      setWelcome(current => current?.id === id ? { ...current, firstInstallmentWaiver: { ...waiver, acceptedAt: result.acceptedAt } } : current);
     } catch (error) {
       setClaimError(error instanceof Error ? error.message : 'Your acceptance could not be saved.');
     } finally {
@@ -395,11 +396,14 @@ export default function OffersScreen() {
               contentFit="contain" style={styles.welcomePhoto} />
           </View>}
           <View style={styles.welcomeCopy}>
-            <Text style={styles.welcomeEyebrow}>{waiver?.acceptedAt ? 'Offer accepted' : 'Your offer is ready'}</Text>
+            <Text style={styles.welcomeEyebrow}>{waiver?.acceptedAt ? 'Offer accepted' : waiverExpired ? 'Offer expired' : 'Your offer is ready'}</Text>
             <Text accessibilityRole="header" style={styles.welcomeTitle}>{welcome.headline}</Text>
             {waiver && <View style={styles.waiverCallout}>
               <Text style={styles.waiverHeadline}>First device instalment waived</Text>
-              <Text style={styles.welcomeDetail}>Applies if financing is approved. Your deposit and any add-on charges remain due.</Text>
+              <Text style={styles.welcomeDetail}>Applies to approved financing for 12 months or longer. Your deposit and any add-on charges remain due.</Text>
+              {!waiver.acceptedAt && <Text style={styles.welcomeDetail}>
+                {waiverExpired ? 'The 30-day acceptance window has ended.' : 'Accept within 30 days of receiving this offer.'}
+              </Text>}
             </View>}
             {!!catalogueProduct?.description && <Text style={styles.welcomeDetail} numberOfLines={3}>
               {catalogueProduct.description}
@@ -428,7 +432,7 @@ export default function OffersScreen() {
               </View>}
             </View>}
             {!!welcome.description && <Text style={styles.welcomeDetail}>{welcome.description}</Text>}
-            {waiver && !waiver.acceptedAt && <Button label={claimBusy ? 'Accepting…' : 'Accept offer'}
+            {waiver && !waiver.acceptedAt && !waiverExpired && <Button label={claimBusy ? 'Accepting…' : 'Accept offer'}
               disabled={claimBusy} onPress={() => void acceptWelcomeOffer()} />}
             {!!claimError && <Text accessibilityLiveRegion="polite" style={styles.welcomeDetail}>{claimError}</Text>}
             {(!waiver || waiver.acceptedAt) && offerLink && <Button label={welcome.cta_label || 'View offer'} onPress={() => {
