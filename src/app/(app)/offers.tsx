@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image } from 'expo-image';
 import * as DocumentPicker from 'expo-document-picker';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { ActivityIndicator, Alert, Linking, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
@@ -218,7 +218,14 @@ function OfferCard({ offer, busy, submit }: {
   );
 }
 
-type WelcomeOffer = { headline: string; description: string | null; cta_label: string | null; cta_url: string | null };
+type WelcomeOffer = {
+  id: string;
+  headline: string;
+  description: string | null;
+  cta_label: string | null;
+  cta_url: string | null;
+  firstInstallmentWaiver?: { acceptedAt: string | null; expiresAt?: string; applicationStarted?: boolean } | null;
+};
 
 function safeOfferLink(value: string | null) {
   if (!value) return null;
@@ -281,6 +288,63 @@ function useWelcomeCatalogueProduct(slug: string | undefined) {
 
 export default function OffersScreen() {
   const [welcome, setWelcome] = useState<WelcomeOffer | null>(null);
+  const accepting = useRef(false);
+  const [claimBusy, setClaimBusy] = useState(false);
+  const [claimError, setClaimError] = useState('');
+  const waiver = welcome?.firstInstallmentWaiver;
+  const waiverExpired = !waiver?.acceptedAt && !!waiver?.expiresAt && Date.now() >= Date.parse(waiver.expiresAt);
+
+  async function acceptWelcomeOffer() {
+    if (!welcome?.id || !waiver || waiver.acceptedAt || waiverExpired || accepting.current) return;
+    accepting.current = true;
+    setClaimBusy(true);
+    setClaimError('');
+    const id = welcome.id;
+    try {
+      const response = await authenticatedCustomerFetch('/api/public/customer-welcome-offer', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ productId: id }),
+      });
+      const result = await response.json();
+      if (!response.ok || typeof result.acceptedAt !== 'string') {
+        throw new Error(result.error || 'Your acceptance could not be saved.');
+      }
+      setWelcome(current => current?.id === id ? { ...current, firstInstallmentWaiver: { ...waiver, acceptedAt: result.acceptedAt } } : current);
+    } catch (error) {
+      setClaimError(error instanceof Error ? error.message : 'Your acceptance could not be saved.');
+    } finally {
+      accepting.current = false;
+      setClaimBusy(false);
+    }
+  }
+  async function startWaiverApplication() {
+    if (!welcome?.id || !waiver?.acceptedAt || waiver.applicationStarted || accepting.current) return;
+    accepting.current = true;
+    setClaimBusy(true);
+    setClaimError('');
+    try {
+      const response = await authenticatedCustomerFetch('/api/public/customer-welcome-offer', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ productId: welcome.id }),
+      });
+      const result = await response.json();
+      if (!response.ok || typeof result.applicationId !== 'string') {
+        throw new Error(result.error || 'Your financing application could not be started.');
+      }
+      setWelcome(current => current?.id === welcome.id && current.firstInstallmentWaiver
+        ? { ...current, firstInstallmentWaiver: { ...current.firstInstallmentWaiver, applicationStarted: true } }
+        : current);
+      router.push({ pathname: '/(app)/finance', params: { offerDevice: welcome.headline } });
+    } catch (error) {
+      setClaimError(error instanceof Error ? error.message : 'Your financing application could not be started.');
+    } finally {
+      accepting.current = false;
+      setClaimBusy(false);
+    }
+  }
+
   useFocusEffect(useCallback(() => {
     const controller = new AbortController();
     void authenticatedCustomerFetch('/api/public/customer-welcome-offer', { signal: controller.signal })
@@ -352,15 +416,45 @@ export default function OffersScreen() {
     <ShellScreen appearance={!welcome && !loading && !loadError && !offers.length ? 'dark' : 'light'}
       header={<Text accessibilityRole="header" style={[styles.pageTitle, !welcome && !loading && !loadError && !offers.length && styles.emptyTitle]}>Your Offers</Text>}>
       <View style={styles.content}>
-        {welcome && <View style={styles.welcomeCard}>
+        {welcome && waiver?.acceptedAt && (
+          <View style={[styles.welcomeCard, styles.acceptedCard]}>
+            <View accessible={false} importantForAccessibility="no-hide-descendants" style={styles.giftStage}>
+              <View style={[styles.giftSpark, styles.giftSparkLeft]} />
+              <View style={[styles.giftSpark, styles.giftSparkRight]} />
+              <View style={styles.giftOpening} />
+              <View style={styles.giftBox}><View style={styles.giftRibbon} /></View>
+              <View style={styles.giftLid}><View style={styles.giftRibbon} /></View>
+            </View>
+            <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={styles.acceptedTitle}>Congratulations!</Text>
+            <Text style={styles.acceptedDevice}>{welcome.headline}</Text>
+            <Text style={styles.acceptedCopy}>
+              {waiver.applicationStarted
+                ? 'Your application is underway. You can track your progress and manage documents in Finance.'
+                : 'Your J$0 first device instalment offer is saved. Continue to financing to take the next step.'}
+            </Text>
+            <Text style={styles.waiverFinePrint}>Subject to approval on a 12-month or longer plan. Deposit and add-ons remain due.</Text>
+            {!!claimError && <Text accessibilityLiveRegion="polite" style={styles.welcomeDetail}>{claimError}</Text>}
+            {!waiver.applicationStarted && <Button label={claimBusy ? 'Opening application…' : 'Continue to financing'}
+              disabled={claimBusy} onPress={() => void startWaiverApplication()} />}
+          </View>
+        )}
+        {welcome && !waiver?.acceptedAt && <View style={styles.welcomeCard}>
           {!!catalogueProduct?.image && <View style={styles.welcomePhotoPanel}>
             <Image source={{ uri: catalogueProduct.image }}
               accessible accessibilityLabel={welcome.headline}
               contentFit="contain" style={styles.welcomePhoto} />
           </View>}
           <View style={styles.welcomeCopy}>
-            <Text style={styles.welcomeEyebrow}>Your offer is ready</Text>
+            <Text style={styles.welcomeEyebrow}>{waiverExpired ? 'Offer expired' : 'Your offer is ready'}</Text>
             <Text accessibilityRole="header" style={styles.welcomeTitle}>{welcome.headline}</Text>
+            {waiver && <View style={styles.waiverCallout}>
+              <Text style={styles.waiverAmount}>J$0</Text>
+              <Text style={styles.waiverHeadline}>on your first device instalment</Text>
+              <Text style={styles.waiverFinePrint}>Subject to approval on a 12-month or longer plan. Deposit and add-ons remain due.</Text>
+              <Text style={styles.waiverFinePrint}>
+                {waiverExpired ? 'The 30-day acceptance window has ended.' : 'Accept within 30 days of receiving this offer.'}
+              </Text>
+            </View>}
             {!!catalogueProduct?.description && <Text style={styles.welcomeDetail} numberOfLines={3}>
               {catalogueProduct.description}
             </Text>}
@@ -388,7 +482,10 @@ export default function OffersScreen() {
               </View>}
             </View>}
             {!!welcome.description && <Text style={styles.welcomeDetail}>{welcome.description}</Text>}
-            {offerLink && <Button label={welcome.cta_label || 'View offer'} onPress={() => {
+            {waiver && !waiver.acceptedAt && !waiverExpired && <Button label={claimBusy ? 'Accepting…' : 'Accept offer'}
+              disabled={claimBusy} onPress={() => void acceptWelcomeOffer()} />}
+            {!!claimError && <Text accessibilityLiveRegion="polite" style={styles.welcomeDetail}>{claimError}</Text>}
+            {!waiver && offerLink && <Button label={welcome.cta_label || 'View offer'} onPress={() => {
               void Linking.openURL(offerLink).catch(() => Alert.alert('Unable to open the offer'));
             }} />}
           </View>
@@ -436,6 +533,25 @@ const styles = StyleSheet.create({
   welcomeEyebrow: { color: '#8B245F', fontSize: 13, fontWeight: '700' },
   welcomeTitle: { color: '#181B22', fontSize: 25, fontWeight: '800', letterSpacing: -0.55 },
   welcomeDetail: { color: '#48515F', fontSize: 14, lineHeight: 21, marginBottom: 4 },
+  waiverCallout: { gap: 5, padding: 13, borderRadius: 12, backgroundColor: '#F9EAF3' },
+  waiverAmount: { color: '#891753', fontSize: 49, lineHeight: 56, fontWeight: '900', letterSpacing: -2 },
+  waiverHeadline: { color: '#7A194E', fontSize: 17, fontWeight: '800' },
+  waiverFinePrint: { color: '#5F4355', fontSize: 12, lineHeight: 17 },
+  acceptedCard: { backgroundColor: '#FCF5F9', borderColor: '#ECD3E1', padding: Spacing.lg, gap: 12 },
+  acceptedTitle: { color: '#681443', textAlign: 'center', fontSize: 29, fontWeight: '800' },
+  acceptedDevice: { color: '#211921', textAlign: 'center', fontSize: 17, fontWeight: '700' },
+  acceptedCopy: { color: '#423343', textAlign: 'center', fontSize: 15, lineHeight: 22 },
+  giftStage: { alignSelf: 'center', width: 176, height: 128 },
+  giftBox: { position: 'absolute', top: 70, left: 44, width: 94, height: 53,
+    borderBottomLeftRadius: 12, borderBottomRightRadius: 12, backgroundColor: '#B81969', overflow: 'hidden' },
+  giftOpening: { position: 'absolute', top: 59, left: 44, width: 94, height: 22, borderRadius: 9, backgroundColor: '#691344' },
+  giftLid: { position: 'absolute', top: 29, left: 32, width: 108, height: 22,
+    borderRadius: 6, backgroundColor: '#E74797', transform: [{ rotate: '-16deg' }], overflow: 'hidden' },
+  giftRibbon: { alignSelf: 'center', width: 17, height: '100%', backgroundColor: '#F9C3DF' },
+  giftSpark: { position: 'absolute', width: 10, height: 10, borderRadius: 2,
+    backgroundColor: '#C44986', transform: [{ rotate: '45deg' }] },
+  giftSparkLeft: { top: 45, left: 13 },
+  giftSparkRight: { top: 16, right: 22 },
   offerHero: { borderRadius: 16, borderTopWidth: 3, borderTopColor: Colors.brand.secondary,
     padding: Spacing.lg, gap: Spacing.sm, backgroundColor: '#191424' },
   offerEyebrow: { color: '#EABCD5', fontSize: 13, fontWeight: '700' },
