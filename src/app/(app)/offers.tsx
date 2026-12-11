@@ -224,7 +224,7 @@ type WelcomeOffer = {
   description: string | null;
   cta_label: string | null;
   cta_url: string | null;
-  firstInstallmentWaiver?: { acceptedAt: string | null; expiresAt?: string } | null;
+  firstInstallmentWaiver?: { acceptedAt: string | null; expiresAt?: string; applicationStarted?: boolean } | null;
 };
 
 function safeOfferLink(value: string | null) {
@@ -319,7 +319,7 @@ export default function OffersScreen() {
     }
   }
   async function startWaiverApplication() {
-    if (!welcome?.id || !waiver?.acceptedAt || accepting.current) return;
+    if (!welcome?.id || !waiver?.acceptedAt || waiver.applicationStarted || accepting.current) return;
     accepting.current = true;
     setClaimBusy(true);
     setClaimError('');
@@ -333,6 +333,9 @@ export default function OffersScreen() {
       if (!response.ok || typeof result.applicationId !== 'string') {
         throw new Error(result.error || 'Your financing application could not be started.');
       }
+      setWelcome(current => current?.id === welcome.id && current.firstInstallmentWaiver
+        ? { ...current, firstInstallmentWaiver: { ...current.firstInstallmentWaiver, applicationStarted: true } }
+        : current);
       router.push({ pathname: '/(app)/finance', params: { offerDevice: welcome.headline } });
     } catch (error) {
       setClaimError(error instanceof Error ? error.message : 'Your financing application could not be started.');
@@ -424,11 +427,15 @@ export default function OffersScreen() {
             </View>
             <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={styles.acceptedTitle}>Congratulations!</Text>
             <Text style={styles.acceptedDevice}>{welcome.headline}</Text>
-            <Text style={styles.acceptedCopy}>Your J$0 first device instalment offer is saved. Continue to financing to take the next step.</Text>
+            <Text style={styles.acceptedCopy}>
+              {waiver.applicationStarted
+                ? 'Your application is underway. You can track your progress and manage documents in Finance.'
+                : 'Your J$0 first device instalment offer is saved. Continue to financing to take the next step.'}
+            </Text>
             <Text style={styles.waiverFinePrint}>Subject to approval on a 12-month or longer plan. Deposit and add-ons remain due.</Text>
             {!!claimError && <Text accessibilityLiveRegion="polite" style={styles.welcomeDetail}>{claimError}</Text>}
-            <Button label={claimBusy ? 'Opening application…' : 'Continue to financing'}
-              disabled={claimBusy} onPress={() => void startWaiverApplication()} />
+            {!waiver.applicationStarted && <Button label={claimBusy ? 'Opening application…' : 'Continue to financing'}
+              disabled={claimBusy} onPress={() => void startWaiverApplication()} />}
           </View>
         )}
         {welcome && !waiver?.acceptedAt && <View style={styles.welcomeCard}>
