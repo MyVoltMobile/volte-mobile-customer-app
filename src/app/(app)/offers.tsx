@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image } from 'expo-image';
 import * as DocumentPicker from 'expo-document-picker';
 import { useFocusEffect } from 'expo-router';
@@ -232,6 +232,53 @@ function safeOfferLink(value: string | null) {
   }
 }
 
+type WelcomeCatalogueProduct = {
+  slug: string;
+  image: string | null;
+  description: string | null;
+  storage: string[];
+  colors: string[];
+  price: number | null;
+  financingFrom: number | null;
+};
+
+function catalogueOptions(value: unknown) {
+  return Array.isArray(value)
+    ? [...new Set(value.filter((item): item is string => typeof item === 'string' && !!item.trim()))].slice(0, 8)
+    : [];
+}
+
+function positivePrice(value: unknown) {
+  return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null;
+}
+
+function useWelcomeCatalogueProduct(slug: string | undefined) {
+  const [product, setProduct] = useState<WelcomeCatalogueProduct | null>(null);
+  useEffect(() => {
+    setProduct(null);
+    if (!slug) return;
+    const controller = new AbortController();
+    void fetch('https://voltemobile.com/api/catalog', { signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(data => {
+        const match = Array.isArray(data?.products) ? data.products.find((item: { slug?: string } | null) =>
+          item?.slug === slug) : null;
+        if (!match || controller.signal.aborted) return;
+        setProduct({
+          slug,
+          image: typeof match.image === 'string' ? safeOfferLink(match.image) : null,
+          description: typeof match.description === 'string' ? match.description : null,
+          storage: catalogueOptions(match.catalogueOptions?.storage),
+          colors: catalogueOptions(match.catalogueOptions?.colors),
+          price: positivePrice(match.price),
+          financingFrom: match.financeEligible === true ? positivePrice(match.financingFrom) : null,
+        });
+      }).catch(() => {});
+    return () => controller.abort();
+  }, [slug]);
+  return product?.slug === slug ? product : null;
+}
+
 export default function OffersScreen() {
   const [welcome, setWelcome] = useState<WelcomeOffer | null>(null);
   useFocusEffect(useCallback(() => {
@@ -294,7 +341,11 @@ export default function OffersScreen() {
   }
 
   const offerLink = safeOfferLink(welcome?.cta_url ?? null);
-  const hasA57Photo = offerLink && new URL(offerLink).pathname === '/shop/samsung-galaxy-a57-5g';
+  const productPath = offerLink ? new URL(offerLink) : null;
+  const catalogueSlug = productPath?.origin === 'https://voltemobile.com'
+    ? productPath.pathname.match(/^\/shop\/([a-z0-9-]+)\/?$/)?.[1]
+    : undefined;
+  const catalogueProduct = useWelcomeCatalogueProduct(catalogueSlug);
   const showEmpty = !welcome && !offers.length && !loading && !loadError;
 
   return (
@@ -302,16 +353,40 @@ export default function OffersScreen() {
       header={<Text accessibilityRole="header" style={[styles.pageTitle, !welcome && !loading && !loadError && !offers.length && styles.emptyTitle]}>Your Offers</Text>}>
       <View style={styles.content}>
         {welcome && <View style={styles.welcomeCard}>
-          {hasA57Photo && <Image
-            source={require('../../../assets/images/welcome-galaxy-a57-gray.webp')}
-            accessibilityLabel="Grey Galaxy A57 5G being used to take a photo"
-            accessible
-            contentFit="cover"
-            style={styles.welcomePhoto}
-          />}
+          {!!catalogueProduct?.image && <View style={styles.welcomePhotoPanel}>
+            <Image source={{ uri: catalogueProduct.image }}
+              accessible accessibilityLabel={welcome.headline}
+              contentFit="contain" style={styles.welcomePhoto} />
+          </View>}
           <View style={styles.welcomeCopy}>
             <Text style={styles.welcomeEyebrow}>Your offer is ready</Text>
             <Text accessibilityRole="header" style={styles.welcomeTitle}>{welcome.headline}</Text>
+            {!!catalogueProduct?.description && <Text style={styles.welcomeDetail} numberOfLines={3}>
+              {catalogueProduct.description}
+            </Text>}
+            {!!catalogueProduct?.storage.length && <View style={styles.welcomeOptions}>
+              <Text style={styles.welcomeLabel}>Storage</Text>
+              <View style={styles.welcomeTags}>
+                {catalogueProduct.storage.map(value => <Text key={value} style={styles.welcomeTag}>{value}</Text>)}
+              </View>
+            </View>}
+            {!!catalogueProduct?.colors.length && <View style={styles.welcomeOptions}>
+              <Text style={styles.welcomeLabel}>Colour</Text>
+              <View style={styles.welcomeTags}>
+                {catalogueProduct.colors.map(value => <Text key={value} style={styles.welcomeTag}>{value}</Text>)}
+              </View>
+            </View>}
+            {!!catalogueProduct?.price && <View style={styles.welcomePrices}>
+              <View style={styles.welcomePrice}>
+                <Text style={styles.welcomeLabel}>Pay in full</Text>
+                <Text style={styles.welcomePriceAmount}>{money(Math.round(catalogueProduct.price * 100))}</Text>
+              </View>
+              {!!catalogueProduct.financingFrom && <View style={styles.welcomePrice}>
+                <Text style={styles.welcomeLabel}>Finance from</Text>
+                <Text style={styles.welcomePriceAmount}>{money(Math.round(catalogueProduct.financingFrom * 100))}</Text>
+                <Text style={styles.welcomeLabel}>per month</Text>
+              </View>}
+            </View>}
             {!!welcome.description && <Text style={styles.welcomeDetail}>{welcome.description}</Text>}
             {offerLink && <Button label={welcome.cta_label || 'View offer'} onPress={() => {
               void Linking.openURL(offerLink).catch(() => Alert.alert('Unable to open the offer'));
@@ -347,7 +422,16 @@ const styles = StyleSheet.create({
   content: { gap: Spacing.md },
   option: { gap: Spacing.sm, padding: Spacing.md, borderRadius: 14, backgroundColor: Colors.background.subtle },
   welcomeCard: { overflow: 'hidden', borderRadius: 22, borderWidth: 1, borderColor: '#DCE0E7', backgroundColor: '#FFFFFF' },
-  welcomePhoto: { width: '100%', aspectRatio: 1.5, backgroundColor: '#E5E6E8' },
+  welcomePhotoPanel: { backgroundColor: '#F2F3F5', padding: Spacing.md },
+  welcomePhoto: { width: '100%', aspectRatio: 1.42 },
+  welcomeOptions: { gap: 5 },
+  welcomeTags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  welcomeLabel: { color: '#47505E', fontSize: 13, fontWeight: '600' },
+  welcomeTag: { color: '#252931', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20,
+    backgroundColor: '#F0F1F4', fontSize: 12, fontWeight: '600' },
+  welcomePrices: { flexDirection: 'row', flexWrap: 'wrap', gap: 14, padding: 14, borderRadius: 14, backgroundColor: '#F5F4F6' },
+  welcomePrice: { flexGrow: 1, flexBasis: 120, gap: 3 },
+  welcomePriceAmount: { color: '#20212A', fontSize: 17, fontWeight: '800', fontVariant: ['tabular-nums'] },
   welcomeCopy: { padding: Spacing.lg, gap: 12 },
   welcomeEyebrow: { color: '#8B245F', fontSize: 13, fontWeight: '700' },
   welcomeTitle: { color: '#181B22', fontSize: 25, fontWeight: '800', letterSpacing: -0.55 },
