@@ -398,8 +398,8 @@ export default function OffersScreen() {
             <Text style={styles.welcomeEyebrow}>{waiver?.acceptedAt ? 'Offer accepted' : 'Your offer is ready'}</Text>
             <Text accessibilityRole="header" style={styles.welcomeTitle}>{welcome.headline}</Text>
             {waiver && <View style={styles.waiverCallout}>
-              <Text style={styles.waiverHeadline}>First monthly payment waived</Text>
-              <Text style={styles.welcomeDetail}>Applies to the first scheduled instalment if financing is approved. The deposit remains due.</Text>
+              <Text style={styles.waiverHeadline}>First device instalment waived</Text>
+              <Text style={styles.welcomeDetail}>Applies if financing is approved. Your deposit and any add-on charges remain due.</Text>
             </View>}
             {!!catalogueProduct?.description && <Text style={styles.welcomeDetail} numberOfLines={3}>
               {catalogueProduct.description}
