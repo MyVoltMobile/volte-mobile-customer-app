@@ -817,6 +817,10 @@ function OffersPreview({
             styles.pressed,
         ]}
       >
+        <View style={styles.activityIconBubble} accessible={false}>
+          <SymbolView name={{ ios: 'gift', android: 'redeem', web: 'redeem' }}
+            size={25} tintColor="#B41D70" />
+        </View>
         <View
           style={
             styles.offerCopy

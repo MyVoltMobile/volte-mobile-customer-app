@@ -43,7 +43,7 @@ import {
 
 type Agreement = { id: string; signed: boolean; depositDue: number };
 
-function AgreementCards() {
+function AgreementCards({ onEmpty }: { onEmpty: (empty: boolean) => void }) {
   const [items, setItems] = useState<Agreement[]>([]);
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -57,15 +57,17 @@ function AgreementCards() {
       if (!Array.isArray(agreements)) throw new Error();
       if (current === generation.current) {
         setItems(agreements);
+        onEmpty(agreements.length === 0);
         setFailed(false);
       }
     } catch {
       if (current === generation.current) {
         setItems([]);
+        onEmpty(false);
         setFailed(true);
       }
     }
-  }, []);
+  }, [onEmpty]);
 
   useFocusEffect(useCallback(() => {
     void reload();
@@ -74,10 +76,11 @@ function AgreementCards() {
     });
     return () => {
       sub.remove();
+      onEmpty(false);
       generation.current++;
       setItems([]);
     };
-  }, [reload]));
+  }, [reload, onEmpty]));
 
   async function openAgreement(id: string) {
     if (busy || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) return;
@@ -232,6 +235,34 @@ function FinanceCard({
 }
 
 export default function FinanceScreen() {
+  const [noAgreement, setNoAgreement] = useState(false);
+  const [noApplication, setNoApplication] = useState(false);
+  const [noAcceptedOffer, setNoAcceptedOffer] = useState(false);
+  useFocusEffect(useCallback(() => {
+    let active = true;
+    let generation = 0;
+    const check = async () => {
+      const current = ++generation;
+      setNoAcceptedOffer(false);
+      try {
+        const [welcome, trade] = await Promise.all([
+          authenticatedCustomerFetch('/api/public/customer-welcome-offer'),
+          authenticatedCustomerFetch('/api/public/customer-trade-up-offers'),
+        ]);
+        if (!welcome.ok || !trade.ok) return;
+        const [a, b] = await Promise.all([welcome.json(), trade.json()]);
+        if (active && current === generation && a && 'offer' in a && Array.isArray(b?.offers)) {
+          setNoAcceptedOffer(!a.offer?.firstInstallmentWaiver?.acceptedAt &&
+            !b.offers.some((offer: { selectedOptionId?: string }) => !!offer.selectedOptionId));
+        }
+      } catch { /* Hide advertising while customer eligibility is unknown. */ }
+    };
+    void check();
+    const sub = AppState.addEventListener('change', state => {
+      if (state === 'active') void check();
+    });
+    return () => { active = false; sub.remove(); setNoAcceptedOffer(false); };
+  }, []));
   const { offerDevice } = useLocalSearchParams<{ offerDevice?: string }>();
   const offeredDevice = typeof offerDevice === 'string' ? offerDevice : undefined;
   const [
@@ -325,9 +356,9 @@ export default function FinanceScreen() {
           </View>
         </Card>
       )}
-      <AgreementCards />
-      <FinancingDocuments />
-      {!offeredDevice && !loading && !failed ? <DeviceFinanceOffer devices={accounts.map(account => account.deviceName)} /> : null}
+      <AgreementCards onEmpty={setNoAgreement} />
+      <FinancingDocuments onEmpty={setNoApplication} />
+      {noAgreement && noApplication && noAcceptedOffer && !offeredDevice && !loading && !failed ? <DeviceFinanceOffer devices={accounts.map(account => account.deviceName)} /> : null}
       {loading ? (
         <Card>
           <View

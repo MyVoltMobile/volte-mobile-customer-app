@@ -27,7 +27,7 @@ type Checklist = {
   applications: { id: string; application_number: string | null; status: string; canUpload: boolean; needsConsent?: boolean; received: string[]; replacements?: { type: string; reason: string | null }[]; customerRequest?: string | null }[];
 };
 
-export function FinancingDocuments() {
+export function FinancingDocuments({ onEmpty }: { onEmpty?: (empty: boolean) => void } = {}) {
   const [checklist, setChecklist] = useState<Checklist | null>(null);
   const [collapsed, setCollapsed] = useState(false);
   const [consentId, setConsentId] = useState<string | null>(null);
@@ -40,8 +40,10 @@ export function FinancingDocuments() {
   const load = useCallback(async () => {
     const response = await authenticatedCustomerFetch(path);
     if (!response.ok) throw new Error('Your document checklist could not be loaded.');
-    setChecklist(await response.json());
-  }, []);
+    const next: Checklist = await response.json();
+    setChecklist(next);
+    onEmpty?.(Array.isArray(next.applications) && next.applications.length === 0);
+  }, [onEmpty]);
 
   useFocusEffect(useCallback(() => {
     void load().catch(() => undefined);
