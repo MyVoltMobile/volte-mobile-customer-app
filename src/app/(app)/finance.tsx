@@ -83,7 +83,7 @@ function AgreementCards() {
     if (busy || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) return;
     setBusy(true);
     try {
-      await WebBrowser.openBrowserAsync('https://pay.voltemobile.com/customer/finance/sign/' + id);
+      await WebBrowser.openBrowserAsync('https://voltemobile.com/account/financing/agreement/' + id);
     } catch {
       setFailed(true);
     } finally {
@@ -102,10 +102,10 @@ function AgreementCards() {
     <View style={styles.state}>
       <Text style={styles.stateTitle}>{item.signed ? 'Agreement signed' : 'Your agreement is ready'}</Text>
       <Text style={styles.helper}>Device deposit outstanding · {money(item.depositDue)}</Text>
-      <Text style={styles.helper}>Opens in a secure browser. Sign in with the same VoLTE Mobile account if prompted.</Text>
+      <Text style={styles.helper}>Review any upfront services in My Account. Sign in with the same VoLTE Mobile account if prompted.</Text>
       <Pressable accessibilityRole="button" style={styles.retry} disabled={busy}
         onPress={() => void openAgreement(item.id)}>
-        <Text style={styles.retryText}>{item.signed ? 'View agreement' : 'Review and sign'}</Text>
+        <Text style={styles.retryText}>{item.signed ? 'View agreement and payment' : 'Review and sign'}</Text>
       </Pressable>
     </View>
   </Card>)}</>;
