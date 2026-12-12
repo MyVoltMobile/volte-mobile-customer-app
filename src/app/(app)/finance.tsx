@@ -1,3 +1,4 @@
+import { authenticatedCustomerFetch } from '@/lib/customer/customer-api';
 import { DeviceFinanceOffer } from '@/components/finance/device-finance-offer';
 import { FinancingDocuments } from '@/components/finance/financing-documents';
 import { CheckoutPaymentMethods } from '@/components/ui/checkout-payment-methods';
@@ -39,6 +40,76 @@ import {
   Spacing,
   Typography,
 } from '@/theme/tokens';
+
+type Agreement = { id: string; signed: boolean; depositDue: number };
+
+function AgreementCards() {
+  const [items, setItems] = useState<Agreement[]>([]);
+  const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const generation = useRef(0);
+  const reload = useCallback(async () => {
+    const current = ++generation.current;
+    try {
+      const response = await authenticatedCustomerFetch('/api/public/customer-finance-agreements');
+      if (!response.ok) throw new Error();
+      const { agreements } = await response.json();
+      if (!Array.isArray(agreements)) throw new Error();
+      if (current === generation.current) {
+        setItems(agreements);
+        setFailed(false);
+      }
+    } catch {
+      if (current === generation.current) {
+        setItems([]);
+        setFailed(true);
+      }
+    }
+  }, []);
+
+  useFocusEffect(useCallback(() => {
+    void reload();
+    const sub = AppState.addEventListener('change', state => {
+      if (state === 'active') void reload();
+    });
+    return () => {
+      sub.remove();
+      generation.current++;
+      setItems([]);
+    };
+  }, [reload]));
+
+  async function openAgreement(id: string) {
+    if (busy || !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) return;
+    setBusy(true);
+    try {
+      await WebBrowser.openBrowserAsync('https://pay.voltemobile.com/customer/finance/sign/' + id);
+    } catch {
+      setFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (failed) return <Card>
+    <Text style={styles.helper}>Unable to open financing agreements.</Text>
+    <Pressable accessibilityRole="button" style={styles.retry} onPress={() => void reload()}>
+      <Text style={styles.retryText}>Retry</Text>
+    </Pressable>
+  </Card>;
+
+  return <>{items.map(item => <Card key={item.id}>
+    <View style={styles.state}>
+      <Text style={styles.stateTitle}>{item.signed ? 'Agreement signed' : 'Your agreement is ready'}</Text>
+      <Text style={styles.helper}>Device deposit outstanding · {money(item.depositDue)}</Text>
+      <Text style={styles.helper}>Opens in a secure browser. Sign in with the same VoLTE Mobile account if prompted.</Text>
+      <Pressable accessibilityRole="button" style={styles.retry} disabled={busy}
+        onPress={() => void openAgreement(item.id)}>
+        <Text style={styles.retryText}>{item.signed ? 'View agreement' : 'Review and sign'}</Text>
+      </Pressable>
+    </View>
+  </Card>)}</>;
+}
 
 function money(value: number | null) {
   return value === null
@@ -254,6 +325,7 @@ export default function FinanceScreen() {
           </View>
         </Card>
       )}
+      <AgreementCards />
       <FinancingDocuments />
       {!offeredDevice && !loading && !failed ? <DeviceFinanceOffer devices={accounts.map(account => account.deviceName)} /> : null}
       {loading ? (
