@@ -811,6 +811,8 @@ function OffersPreview({
         const waiver=offer?.firstInstallmentWaiver;
         if(upgrade) setPreview({owner:customer,title:upgrade.deviceName || 'Your upgrade offer',
           copy:upgrade.subjectToAvailability ? 'Review Trade-Up terms · Subject to availability' : 'Compare your Trade-Up options'});
+        else if(trade?.invitation?.model && !trade.invitation.accepted && Date.parse(trade.invitation.expires)>Date.now())
+          setPreview({owner:customer,title:trade.invitation.model,copy:'Your Trade-Up invitation · Request a quote'});
         else if(offer?.headline && waiver && !waiver.acceptedAt && Date.parse(waiver.expiresAt)>Date.now())
           setPreview({owner:customer,title:offer.headline,copy:'First device instalment waived on approval · View terms'});
       }).catch(()=>undefined);

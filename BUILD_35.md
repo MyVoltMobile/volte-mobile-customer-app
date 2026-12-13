@@ -9,3 +9,7 @@ Keep every change requiring Expo or Google Play in release/android-35-finance un
 - Keep browser agreement signing and the return to Finance in this release.
 
 Before release, check TypeScript, run the Android production build, confirm versionCode 35 is unused and verify the signed bundle before submission. No pilot charges or device assignments.
+
+## Trade-Up invitations
+
+Show eligible invitations on Home and Offers. Accept requests a quotation and leaves the original agreement intact. Hide expired invitations. The server enforces 30 days to accept and a 90-day pause after expiry. Management approves final pricing separately.

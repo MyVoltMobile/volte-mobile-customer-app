@@ -356,6 +356,12 @@ export default function OffersScreen() {
       });
     return () => controller.abort();
   }, []));
+  const [invite,setInvite]=useState<{id:string;model:string;expires:string;accepted:boolean}|null>(null);
+  useEffect(()=>{
+    if(!invite || invite.accepted) return;
+    const timer=setInterval(()=>{if(Date.now()>=Date.parse(invite.expires)) setInvite(null)},30000);
+    return ()=>clearInterval(timer);
+  },[invite]);
   const [offers, setOffers] = useState<Offer[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -371,10 +377,10 @@ export default function OffersScreen() {
     try {
       const result = await request();
       if (!Array.isArray(result.offers)) throw new Error('Your offers could not be loaded.');
-      if (version === loadVersion.current) setOffers(result.offers);
+      if (version === loadVersion.current) {setOffers(result.offers); setInvite(result.invitation || null);}
     } catch (error) {
       if (version === loadVersion.current) {
-        setOffers([]);
+        setOffers([]); setInvite(null);
         setLoadError(error instanceof Error ? error.message : 'Your offers could not be loaded.');
       }
     } finally {
@@ -410,12 +416,21 @@ export default function OffersScreen() {
     ? productPath.pathname.match(/^\/shop\/([a-z0-9-]+)\/?$/)?.[1]
     : undefined;
   const catalogueProduct = useWelcomeCatalogueProduct(catalogueSlug);
-  const showEmpty = !welcome && !offers.length && !loading && !loadError;
+  const showEmpty = !invite && !welcome && !offers.length && !loading && !loadError;
 
   return (
-    <ShellScreen appearance={!welcome && !loading && !loadError && !offers.length ? 'dark' : 'light'}
-      header={<Text accessibilityRole="header" style={[styles.pageTitle, !welcome && !loading && !loadError && !offers.length && styles.emptyTitle]}>Your Offers</Text>}>
+    <ShellScreen appearance={!invite && !welcome && !loading && !loadError && !offers.length ? 'dark' : 'light'}
+      header={<Text accessibilityRole="header" style={[styles.pageTitle, !invite && !welcome && !loading && !loadError && !offers.length && styles.emptyTitle]}>Your Offers</Text>}>
       <View style={styles.content}>
+        {invite && !loading && !loadError && <View style={styles.welcomeCard}>
+          <Text style={styles.welcomeEyebrow}>DEVICE TRADE-UP</Text>
+          <Text style={styles.welcomeTitle}>{invite.model}</Text>
+          {invite.accepted?<Text style={styles.welcomeDetail}>Request received. Your representative will review availability and pricing. Your plan stays unchanged.</Text>:<>
+            <Text style={styles.welcomeDetail}>Accept to request a quote. Credit depends on inspection and approval. Supply must be confirmed. No charge or change to your current plan.</Text>
+            <Text style={styles.welcomeDetail}>Accept by {new Date(invite.expires).toLocaleString('en-JM',{timeZone:'America/Jamaica'})} Jamaica time</Text>
+            <Button label="Accept" disabled={busy} onPress={()=>void submit('',{invitationId:invite.id})}/>
+          </>}
+        </View>}
         {welcome && waiver?.acceptedAt && (
           <View style={[styles.welcomeCard, styles.acceptedCard]}>
             <View accessible={false} importantForAccessibility="no-hide-descendants" style={styles.giftStage}>
@@ -500,7 +515,7 @@ export default function OffersScreen() {
         {!!actionError && <Text accessibilityLiveRegion="polite" style={styles.detail}>{actionError}</Text>}
         {!loading && !loadError && (offers.length ? offers.map((offer) => (
           <OfferCard key={offer.id} offer={offer} busy={busy} submit={(suffix, body) => void submit(suffix, body)} />
-        )) : !welcome && <View style={styles.empty}>
+        )) : !invite && !welcome && <View style={styles.empty}>
           <View accessible={false} importantForAccessibility="no-hide-descendants" style={styles.art}>
             <View style={[styles.artCard, styles.artBack]}><View style={styles.backRing} /></View>
             <View style={[styles.artCard, styles.artFront]}><View style={styles.frontRing} /></View>
