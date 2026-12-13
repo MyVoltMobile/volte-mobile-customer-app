@@ -90,7 +90,7 @@ export function CustomerNotificationAlerts() {
     const openInbox = (response: Notifications.NotificationResponse | null) => {
       if (response?.notification.request.content.data?.screen !== 'notifications') return;
       Notifications.clearLastNotificationResponse();
-      router.push('/notifications');
+      router.push(response?.notification.request.content.data?.destination === 'offers' ? '/offers' : '/notifications');
     };
     const subscription = Notifications.addNotificationResponseReceivedListener(openInbox);
     openInbox(Notifications.getLastNotificationResponse());

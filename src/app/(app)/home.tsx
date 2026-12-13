@@ -1,3 +1,6 @@
+import { useCallback } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { authenticatedCustomerFetch } from '@/lib/customer/customer-api';
 import { useContext } from "react";
 import { FloatingFooterInset } from '@/components/shell/floating-footer';
 import { useUnreadCustomerNotifications } from '@/lib/customer/customer-notifications';
@@ -790,6 +793,30 @@ function OffersPreview({
 }: {
   onPress: () => void;
 }) {
+  const { customer } = useCustomerSession();
+  const [preview, setPreview] = useState<{owner:typeof customer; title:string; copy:string} | null>(null);
+  useFocusEffect(useCallback(() => {
+    setPreview(null);
+    if (!customer) return;
+    const controller = new AbortController();
+    const get = async (path:string) => {
+      const res=await authenticatedCustomerFetch('/api/public/'+path,{signal:controller.signal});
+      return res.ok ? await res.json() : null;
+    };
+    void Promise.all([get('customer-welcome-offer').catch(()=>null),get('customer-trade-up-offers').catch(()=>null)])
+      .then(([welcome, trade])=>{
+        if(controller.signal.aborted) return;
+        const upgrade=Array.isArray(trade?.offers) && trade.offers.find((o:{selectedOptionId?:string})=>!o.selectedOptionId);
+        const offer=welcome?.offer;
+        const waiver=offer?.firstInstallmentWaiver;
+        if(upgrade) setPreview({owner:customer,title:upgrade.deviceName || 'Your upgrade offer',
+          copy:upgrade.subjectToAvailability ? 'Review Trade-Up terms · Subject to availability' : 'Compare your Trade-Up options'});
+        else if(offer?.headline && waiver && !waiver.acceptedAt && Date.parse(waiver.expiresAt)>Date.now())
+          setPreview({owner:customer,title:offer.headline,copy:'First device instalment waived on approval · View terms'});
+      }).catch(()=>undefined);
+    return ()=>controller.abort();
+  },[customer]));
+  const active = preview?.owner===customer ? preview : null;
   return (
     <View
       style={
@@ -831,7 +858,7 @@ function OffersPreview({
               styles.cardTitle
             }
           >
-            Your offers
+            {active?.title || "Your offers"}
           </Text>
 
           <Text
@@ -839,8 +866,7 @@ function OffersPreview({
               styles.bodyText
             }
           >
-            See offers selected for
-            your VoLTE Mobile account.
+            {active?.copy || "See offers selected for your VoLTE Mobile account."}
           </Text>
         </View>
 

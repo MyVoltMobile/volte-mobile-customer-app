@@ -158,7 +158,7 @@ function OfferCard({ offer, busy, submit }: {
             <Text style={styles.heroDetail}>Current monthly payment</Text>
             <Text style={styles.heroAmount}>{money(offer.currentMonthlyCents)}</Text>
           </View>
-          {offer.subjectToAvailability && <Text style={styles.stockNote}>Subject to stock availability</Text>}
+          {offer.subjectToAvailability && <Text style={styles.stockNote}>Subject to availability. We’ll confirm supply before fulfilment.</Text>}
         </View>
         <Text accessibilityRole="header" style={styles.title}>
           {offer.selectedOptionId ? 'Your selected plan' : 'Compare payment plans'}
@@ -432,7 +432,7 @@ export default function OffersScreen() {
                 ? 'Your application is underway. You can track your progress and manage documents in Finance.'
                 : 'Your J$0 first device instalment offer is saved. Continue to financing to take the next step.'}
             </Text>
-            <Text style={styles.waiverFinePrint}>Subject to approval on a 12-month or longer plan. Deposit and add-ons remain due.</Text>
+            <Text style={styles.waiverFinePrint}>Subject to approval on a 12-month or longer plan. Deposit and add-ons remain due. Availability must be confirmed before fulfilment.</Text>
             {!!claimError && <Text accessibilityLiveRegion="polite" style={styles.welcomeDetail}>{claimError}</Text>}
             {!waiver.applicationStarted && <Button label={claimBusy ? 'Opening application…' : 'Continue to financing'}
               disabled={claimBusy} onPress={() => void startWaiverApplication()} />}
@@ -450,9 +450,9 @@ export default function OffersScreen() {
             {waiver && <View style={styles.waiverCallout}>
               <Text style={styles.waiverAmount}>J$0</Text>
               <Text style={styles.waiverHeadline}>on your first device instalment</Text>
-              <Text style={styles.waiverFinePrint}>Subject to approval on a 12-month or longer plan. Deposit and add-ons remain due.</Text>
+              <Text style={styles.waiverFinePrint}>Subject to approval on a 12-month or longer plan. Deposit and add-ons remain due. Availability must be confirmed before fulfilment.</Text>
               <Text style={styles.waiverFinePrint}>
-                {waiverExpired ? 'The 30-day acceptance window has ended.' : 'Accept within 30 days of receiving this offer.'}
+                {waiverExpired ? 'The 30-day acceptance window has ended.' : waiver.expiresAt ? 'Accept by '+new Date(waiver.expiresAt).toLocaleString('en-JM',{timeZone:'America/Jamaica',dateStyle:'medium',timeStyle:'short'})+' (Jamaica time)' : 'Accept within 30 days of receiving this offer.'}
               </Text>
             </View>}
             {!!catalogueProduct?.description && <Text style={styles.welcomeDetail} numberOfLines={3}>
