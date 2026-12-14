@@ -119,6 +119,7 @@ function RewardsPass({ open, close }: { open: boolean; close: () => void }) {
 
 function StoreWallet({store}: {store: NonNullable<PointsSummary['store']>}) {
   const {balance, threshold, welcome} = store;
+  const [expanded,toggle]=useState(false);
   const format = (n:number) => n.toLocaleString('en-US');
   const unlocked = balance >= threshold;
   const target = balance < 1000 ? 1000 : threshold;
@@ -149,7 +150,13 @@ function StoreWallet({store}: {store: NonNullable<PointsSummary['store']>}) {
       <View style={{padding:18,backgroundColor:'#F9F1F7',gap:6}}>
         <Text style={{fontSize:15,fontWeight:'700',color:'#991052'}}>Earn 1 point per whole J$1 paid</Text>
         <Text style={{fontSize:14,lineHeight:21,color:'#393446'}}>Shop online or in store with your account. Device deposits and instalments count as you pay.</Text>
-        <Text style={{fontSize:14,lineHeight:21,color:'#393446'}}>At 10,000 points, use 100 points for J$1 off eligible online orders or keep saving.</Text>
+        <Text style={{fontSize:14,lineHeight:21,color:'#393446'}}>At 10,000 points, use 100 points for J$1 off eligible online orders or keep saving. Points cannot be withdrawn as cash.</Text>
+        <Pressable accessibilityRole="button" accessibilityState={{expanded}} onPress={()=>toggle(v=>!v)} style={{paddingVertical:13}}>
+          <Text style={{color:'#961052',fontSize:15,fontWeight:'700'}}>Points conversion guide {expanded?'−':'+'}</Text>
+        </Pressable>
+        {expanded&&[10000,25000,50000,100000,500000].map(n=><View key={n} style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',paddingVertical:6}}>
+          <Text style={{color:'#393446'}}>{format(n)} pts</Text><Text style={{color:'#961052',fontWeight:'700'}}>J${format(n/100)} off</Text>
+        </View>)}
       </View>
     </View>
   );
