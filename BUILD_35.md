@@ -13,3 +13,5 @@ Before release, check TypeScript, run the Android production build, confirm vers
 ## Trade-Up invitations
 
 Show eligible invitations on Home and Offers. Accept requests a quotation and leaves the original agreement intact. Hide expired invitations. The server enforces 30 days to accept and a 90-day pause after expiry. Management approves final pricing separately.
+
+- Store points in Rewards show a 1,000-point milestone and 10,000-point redemption threshold separately from partner points. Redemption occurs on signed-in website checkout. No Expo build submitted.
