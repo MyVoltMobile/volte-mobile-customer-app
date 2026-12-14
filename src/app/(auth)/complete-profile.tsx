@@ -119,6 +119,7 @@ export default function CompleteProfileScreen() {
                 'application/json',
             },
             body: JSON.stringify({
+              registration_channel: "volte-mobile-app",
               full_name:
                 normalizedName,
               phone:

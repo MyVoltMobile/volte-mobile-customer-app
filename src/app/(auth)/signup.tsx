@@ -165,13 +165,11 @@ export default function SignupScreen() {
               </Text>
 
               <Text style={styles.title}>
-                Start with your email
+                Start with 300 points
               </Text>
 
               <Text style={styles.description}>
-                Verify your email to securely create
-                or link your VoLTE Mobile customer
-                account.
+                Verify your email and complete your first VoLTE Mobile account in the app to earn 300 welcome points. Existing accounts can link here without a new bonus.
               </Text>
             </View>
 

@@ -29,7 +29,7 @@ type IconsMediaOffer = {
   redemptionTerms: string;
 };
 
-type PointsSummary = { store?:{balance:number;threshold:number}|null; balance: string; activity: PointsEntry[]; partnerEmployeeEligible?: boolean | null; iconsMediaOffer?: IconsMediaOffer | null };
+type PointsSummary = { store?:{welcome?:number;balance:number;threshold:number}|null; balance: string; activity: PointsEntry[]; partnerEmployeeEligible?: boolean | null; iconsMediaOffer?: IconsMediaOffer | null };
 
 function RewardsWordmark({ dark = false }: { dark?: boolean }) {
   return <Text style={[styles.wordmark, dark && styles.white]}><Text style={styles.brand}>VoLTE</Text> Mobile</Text>;
@@ -151,6 +151,7 @@ function PointsCard() {
         <Text style={styles.walletLabel}>VoLTE Mobile • Store points</Text>
         <Text style={styles.balance}>{summary.store.balance.toLocaleString()} pts</Text>
         <View style={styles.track}><View style={[styles.progress,{width:`${Math.min(100,100*summary.store.balance/summary.store.threshold)}%`}]}/></View>
+        {summary.store.welcome===300&&<Text style={styles.walletLabel}>Welcome bonus earned · +300 points</Text>}
         <Text style={styles.walletLabel}>{summary.store.balance>=summary.store.threshold?"J$"+Math.floor(summary.store.balance/100)+" available at eligible JMD checkout":summary.store.balance<1000?"First milestone • 1,000 points":"1,000 reached • "+(summary.store.threshold-summary.store.balance).toLocaleString()+" to unlock"}</Text>
         <Text style={styles.walletLabel}>Earn 1 point per J$1 on paid web eSIM and IPTV plans and posted IPTV renewals. Unlock at 10,000. Redeem 100 points per J$1 on eligible web purchases.</Text>
       </View>}
