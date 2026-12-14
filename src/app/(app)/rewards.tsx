@@ -117,6 +117,44 @@ function RewardsPass({ open, close }: { open: boolean; close: () => void }) {
   );
 }
 
+function StoreWallet({store}: {store: NonNullable<PointsSummary['store']>}) {
+  const {balance, threshold, welcome} = store;
+  const format = (n:number) => n.toLocaleString('en-US');
+  const unlocked = balance >= threshold;
+  const target = balance < 1000 ? 1000 : threshold;
+  const percent = Math.min(100, balance / threshold * 100);
+  return (
+    <View style={{marginBottom:16,borderRadius:24,overflow:'hidden',backgroundColor:'#191728'}}>
+      <View style={{height:4,backgroundColor:'#CE116B'}}/>
+      <View style={{padding:20,gap:12}}>
+        <View style={{flexDirection:'row',alignItems:'center',flexWrap:'wrap',gap:8,justifyContent:'space-between'}}>
+          <Text style={{color:'#FFB5D7',fontSize:12,letterSpacing:1.6,fontWeight:'800'}}>VoLTE POINTS</Text>
+          <Text style={{fontSize:12,fontWeight:'700',color:unlocked?'#99F2D4':'#FAD3E6',paddingHorizontal:11,paddingVertical:6,borderRadius:18,backgroundColor:unlocked?'#11483F':'#43243E'}}>{unlocked?'✓  Ready to use':'Earning points'}</Text>
+        </View>
+        <Text numberOfLines={1} adjustsFontSizeToFit style={{color:'white',fontSize:46,letterSpacing:-1.5,fontWeight:'800',fontVariant:['tabular-nums']}}>{format(balance)} <Text style={{fontSize:18,letterSpacing:0,color:'#D9D4E5'}}>pts</Text></Text>
+        <Text style={{fontSize:16,color:'#FFFFFF',fontWeight:'600'}}>{unlocked?'Up to J$'+format(Math.floor(balance/100))+' off at checkout':format(target-balance)+(target-balance===1?' point':' points')+(target===1000?' to your first milestone':' to unlock discounts')}</Text>
+        <View accessibilityRole="progressbar" accessibilityLabel="Progress towards checkout discounts" accessibilityValue={{min:0,max:threshold,now:Math.min(balance,threshold)}} style={{height:9,backgroundColor:'#433D56',borderRadius:6,marginTop:5}}>
+          <View style={{height:9,width:`${percent}%`,borderRadius:6,backgroundColor:unlocked?'#68E6BC':'#F9479D'}}/>
+          <View style={{position:'absolute',top:-2,left:'10%',marginLeft:-2,height:13,width:4,borderRadius:2,backgroundColor:'#FFFFFF'}}/>
+        </View>
+        <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',gap:6}}>
+          <Text style={{fontSize:12,color:'#D8D4E7'}}>{balance>=1000?'✓ ':''}1,000 milestone</Text>
+          <Text style={{fontSize:12,color:'#D8D4E7'}}>{format(threshold)} unlock</Text>
+        </View>
+        {welcome===300&&<View style={{borderTopWidth:1,borderColor:'#3D394F',paddingTop:14,flexDirection:'row',justifyContent:'space-between',flexWrap:'wrap'}}>
+          <Text style={{fontSize:14,color:'#F6F2FA'}}>Welcome bonus included</Text>
+          <Text style={{fontWeight:'700',color:'#FFAAD4'}}>+300 pts</Text>
+        </View>}
+      </View>
+      <View style={{padding:18,backgroundColor:'#F9F1F7',gap:6}}>
+        <Text style={{fontSize:15,fontWeight:'700',color:'#991052'}}>Earn 1 point per whole J$1 paid</Text>
+        <Text style={{fontSize:14,lineHeight:21,color:'#393446'}}>Shop online or in store with your account. Device deposits and instalments count as you pay.</Text>
+        <Text style={{fontSize:14,lineHeight:21,color:'#393446'}}>At 10,000 points, use 100 points for J$1 off eligible online orders or keep saving.</Text>
+      </View>
+    </View>
+  );
+}
+
 function PointsCard() {
   const [summary, setSummary] = useState<PointsSummary | null>(null);
   const [failed, setFailed] = useState(false);
@@ -147,14 +185,7 @@ function PointsCard() {
 
   return (
     <View style={styles.section}>
-      {summary?.store&&<View style={[styles.wallet,{marginBottom:14}]}>
-        <Text style={styles.walletLabel}>VoLTE Mobile • Store points</Text>
-        <Text style={styles.balance}>{summary.store.balance.toLocaleString()} pts</Text>
-        <View style={styles.track}><View style={[styles.progress,{width:`${Math.min(100,100*summary.store.balance/summary.store.threshold)}%`}]}/></View>
-        {summary.store.welcome===300&&<Text style={styles.walletLabel}>Welcome bonus earned · +300 points</Text>}
-        <Text style={styles.walletLabel}>{summary.store.balance>=summary.store.threshold?"J$"+Math.floor(summary.store.balance/100)+" available at eligible JMD checkout":summary.store.balance<1000?"First milestone • 1,000 points":"1,000 reached • "+(summary.store.threshold-summary.store.balance).toLocaleString()+" to unlock"}</Text>
-        <Text style={styles.walletLabel}>Earn 1 point per J$1 on paid web eSIM and IPTV plans and posted IPTV renewals. Unlock at 10,000. Redeem 100 points per J$1 on eligible web purchases.</Text>
-      </View>}
+      {summary?.store && <StoreWallet store={summary.store} />}
       <View style={styles.wallet}>
         <CardArcs />
         <Text style={styles.walletLabel}>Partner points balance</Text>
