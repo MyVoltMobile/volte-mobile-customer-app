@@ -1,3 +1,4 @@
+import {MeasurementChoice} from "@/components/Measurement";
 import {
   useState,
 } from 'react';
@@ -114,6 +115,7 @@ export default function ProfileScreen() {
       }
     >
       <View style={styles.content}>
+        {customer?.id && <MeasurementChoice key={customer.id} id={customer.id}/> }
         <Card>
           <View style={styles.cardContent}>
             <Text
