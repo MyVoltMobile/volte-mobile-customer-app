@@ -7,6 +7,7 @@ import { useContext } from "react";
 import { FloatingFooterInset } from '@/components/shell/floating-footer';
 import { useUnreadCustomerNotifications } from '@/lib/customer/customer-notifications';
 import { SymbolView } from 'expo-symbols';
+import { Colors } from '@/theme/tokens';
 import {
   useRouter,
   usePathname,
