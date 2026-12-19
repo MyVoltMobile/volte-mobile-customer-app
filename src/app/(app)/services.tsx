@@ -18,7 +18,7 @@ export default function ServicesScreen() {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const [hoveredService, setHoveredService] = useState<string | null>(null);
-  const headlineSize = Math.min(66, (width - insets.left - insets.right - 40) * 0.137);
+  const headlineSize = Math.min(48, (width - insets.left - insets.right - 40) * 0.115);
   const shortcuts = [
     { label: 'My eSIMs', open: () => router.navigate({ pathname: '/esim', params: { section: 'owned' } }) },
     { label: 'My Devices', open: () => router.navigate('/devices') },
@@ -51,8 +51,9 @@ export default function ServicesScreen() {
         <View style={styles.offer}>
           <Text style={styles.eyebrow}>Global eSIM</Text>
           <Text accessibilityRole="header" style={[styles.headline, { fontSize: headlineSize }]}>
-            {'TRAVEL DATA\nFOR YOUR\nNEXT TRIP!'}
+            {'Stay connected.\nWherever you go.'}
           </Text>
+          <Text style={{color:"#F5F5F5",fontSize:15,lineHeight:21}}>Travel data for your next trip.</Text>
           <Button
             label="Explore plans"
             onPress={() => router.navigate({ pathname: '/esim', params: { section: 'purchase' } })}
@@ -92,19 +93,19 @@ const styles = StyleSheet.create({
   photo: { ...StyleSheet.absoluteFill, width: '100%', height: '100%' },
   fade: {
     ...StyleSheet.absoluteFill,
-    experimental_backgroundImage: 'linear-gradient(180deg, transparent 42%, rgba(15,18,12,0.38) 56%, rgba(255,255,255,0.12) 61%, rgba(255,255,255,0.56) 71%, rgba(255,255,255,0.92) 84%, #FFF 89%)',
+    experimental_backgroundImage: 'linear-gradient(180deg, transparent 20%, rgba(15,18,22,0.38) 42%, rgba(15,18,22,0.75) 75%, rgba(15,18,22,0.88) 100%)',
   },
   content: { flexGrow: 1, justifyContent: 'flex-end', gap: Spacing.md },
   offer: { alignItems: 'flex-start', gap: Spacing.sm, paddingHorizontal: Spacing.sm },
   eyebrow: { color: '#FFF', fontSize: 20, fontWeight: '500' },
-  headline: { color: '#FFF', fontWeight: '400', letterSpacing: -0.8, includeFontPadding: false },
+  headline: { color: '#FFF', fontWeight: '700', letterSpacing: -1.2, includeFontPadding: false },
   services: { gap: Spacing.sm },
   heading: { color: '#FFF', fontSize: 20, fontWeight: '600', paddingHorizontal: Spacing.sm },
   panel: {
     borderRadius: Radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(255,255,255,0.55)',
-    backgroundColor: 'rgba(27,30,24,0.68)',
+    borderColor: 'rgba(255,255,255,0.25)',
+    backgroundColor: 'rgba(26,27,31,0.62)',
     paddingHorizontal: Spacing.md,
   },
   row: {
@@ -115,8 +116,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: Spacing.md,
   },
-  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.5)' },
+  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.18)' },
   rowLabel: { flexShrink: 1, color: '#FFF', fontSize: 16, fontWeight: '600' },
   highlighted: { color: '#FF70B7' },
-  chevron: { color: Colors.brand.secondary, fontSize: 26, lineHeight: 28 },
+  chevron: { color: '#FFF', fontSize: 26, lineHeight: 28 },
 });

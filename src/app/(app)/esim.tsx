@@ -425,8 +425,9 @@ export default function EsimScreen() {
       <View style={styles.hero}>
         <Image {...hero}
           style={styles.heroImage} contentFit="cover" contentPosition="top" accessible={false} />
+        <View pointerEvents="none" style={styles.heroShade}/>
         <View style={styles.heroCaption}>
-          <Text style={styles.heroEyebrow}>Services</Text>
+          
           <Text accessibilityRole="header" style={styles.heroTitle}>Global eSIM</Text>
           <Text style={styles.heroTagline}>Stay connected. Wherever you go.</Text>
         </View>
@@ -651,12 +652,13 @@ const styles =
   usageTitle: { color: Colors.text.primary, fontWeight: '600', textAlign: 'center' },
   usageValues: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 16 },
   usageLabel: { color: Colors.text.secondary, fontSize: 14 },
-  hero: { borderRadius: 26, overflow: 'hidden', backgroundColor: '#e5eef0' },
-  heroImage: { width: '100%', aspectRatio: 1.06 },
-  heroCaption: { backgroundColor: '#fff', paddingHorizontal: 20, paddingVertical: 17, gap: 4 },
+  hero: { borderRadius: 24, minHeight: 340, justifyContent:'flex-end', overflow: 'hidden', backgroundColor: '#24252B' },
+  heroShade: {...StyleSheet.absoluteFill, experimental_backgroundImage:'linear-gradient(180deg, transparent 18%, rgba(15,16,21,0.18) 40%, rgba(15,16,21,0.8) 100%)'},
+  heroImage: { ...StyleSheet.absoluteFill, width: '100%', height:'100%' },
+  heroCaption: { paddingHorizontal: 22, paddingVertical: 24, gap: 5 },
   heroEyebrow: { color: '#a51661', fontWeight: '700', fontSize: 11, letterSpacing: 2, textTransform: 'uppercase' },
-  heroTitle: { color: Colors.text.primary, fontSize: 36, fontWeight: '800', letterSpacing: -1.4 },
-  heroTagline: { color: Colors.text.secondary, fontSize: 16, fontWeight: '600' },
+  heroTitle: { color: '#FFF', fontSize: 36, fontWeight: '700', letterSpacing: -1.4 },
+  heroTagline: { color: '#F2F2F4', fontSize: 16, fontWeight: '500' },
   destination: { backgroundColor: '#fff', borderRadius: 22, overflow: 'hidden' },
   destinationImage: { width: '100%', aspectRatio: 1.55, backgroundColor: '#e5e0ed' },
   destinationCaption: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16 },

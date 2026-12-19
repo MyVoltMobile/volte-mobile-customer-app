@@ -104,11 +104,11 @@ function AgreementCards({ onEmpty }: { onEmpty: (empty: boolean) => void }) {
   return <>{items.map(item => <Card key={item.id}>
     <View style={styles.state}>
       <Text style={styles.stateTitle}>{item.signed ? 'Agreement signed' : 'Your agreement is ready'}</Text>
-      <Text style={styles.helper}>Device deposit outstanding · {money(item.depositDue)}</Text>
+      <View style={{gap:4,paddingVertical:12,borderBottomWidth:StyleSheet.hairlineWidth,borderColor:Colors.border.default}}><Text style={styles.helper}>Device deposit outstanding</Text><Text style={{color:Colors.text.primary,fontSize:30,fontWeight:'700',letterSpacing:-0.8,fontVariant:['tabular-nums']}}>{money(item.depositDue)}</Text></View>
       <Text style={styles.helper}>Review any upfront services in My Account. Sign in with the same VoLTE Mobile account if prompted.</Text>
       <Pressable accessibilityRole="button" style={styles.retry} disabled={busy}
         onPress={() => void openAgreement(item.id)}>
-        <Text style={styles.retryText}>{item.signed ? 'View agreement and payment' : 'Review and sign'}</Text>
+        <Text style={styles.retryText}>{item.signed ? 'View agreement & payment' : 'Review and sign'}</Text>
       </Pressable>
     </View>
   </Card>)}</>;

@@ -125,14 +125,14 @@ function StoreWallet({store}: {store: NonNullable<PointsSummary['store']>}) {
   const target = balance < 1000 ? 1000 : threshold;
   const percent = Math.min(100, balance / threshold * 100);
   return (
-    <View style={{marginBottom:16,borderRadius:24,overflow:'hidden',backgroundColor:'#191728'}}>
-      <View style={{height:4,backgroundColor:'#CE116B'}}/>
+    <View style={{marginBottom:16,borderRadius:24,overflow:'hidden',backgroundColor:'#202126'}}>
+      
       <View style={{padding:20,gap:12}}>
         <View style={{flexDirection:'row',alignItems:'center',flexWrap:'wrap',gap:8,justifyContent:'space-between'}}>
-          <Text style={{color:'#FFB5D7',fontSize:12,letterSpacing:1.6,fontWeight:'800'}}>VoLTE POINTS</Text>
+          <Text style={{color:'#E8E8EA',fontSize:14,fontWeight:'600'}}>VoLTE Mobile points</Text>
           <Text style={{fontSize:12,fontWeight:'700',color:unlocked?'#99F2D4':'#FAD3E6',paddingHorizontal:11,paddingVertical:6,borderRadius:18,backgroundColor:unlocked?'#11483F':'#43243E'}}>{unlocked?'✓  Ready to use':'Earning points'}</Text>
         </View>
-        <Text numberOfLines={1} adjustsFontSizeToFit style={{color:'white',fontSize:46,letterSpacing:-1.5,fontWeight:'800',fontVariant:['tabular-nums']}}>{format(balance)} <Text style={{fontSize:18,letterSpacing:0,color:'#D9D4E5'}}>pts</Text></Text>
+        <Text numberOfLines={1} adjustsFontSizeToFit style={{color:'white',fontSize:46,letterSpacing:-1.5,fontWeight:'700',fontVariant:['tabular-nums']}}>{format(balance)} <Text style={{fontSize:18,letterSpacing:0,color:'#D9D4E5'}}>pts</Text></Text>
         <Text style={{fontSize:16,color:'#FFFFFF',fontWeight:'600'}}>{unlocked?'Up to J$'+format(Math.floor(balance/100))+' off at checkout':format(target-balance)+(target-balance===1?' point':' points')+(target===1000?' to your first milestone':' to unlock discounts')}</Text>
         <View accessibilityRole="progressbar" accessibilityLabel="Progress towards checkout discounts" accessibilityValue={{min:0,max:threshold,now:Math.min(balance,threshold)}} style={{height:9,backgroundColor:'#433D56',borderRadius:6,marginTop:5}}>
           <View style={{height:9,width:`${percent}%`,borderRadius:6,backgroundColor:unlocked?'#68E6BC':'#F9479D'}}/>
@@ -147,8 +147,8 @@ function StoreWallet({store}: {store: NonNullable<PointsSummary['store']>}) {
           <Text style={{fontWeight:'700',color:'#FFAAD4'}}>+300 pts</Text>
         </View>}
       </View>
-      <View style={{padding:18,backgroundColor:'#F9F1F7',gap:6}}>
-        <Text style={{fontSize:15,fontWeight:'700',color:'#991052'}}>Earn 1 point per whole J$1 paid</Text>
+      <View style={{padding:18,backgroundColor:'#FFFFFF',gap:6}}>
+        <Text style={{fontSize:15,fontWeight:'700',color:'#202126'}}>Earn 1 point per whole J$1 paid</Text>
         <Text style={{fontSize:14,lineHeight:21,color:'#393446'}}>Shop online or in store with your account. Device deposits and instalments count as you pay.</Text>
         <Text style={{fontSize:14,lineHeight:21,color:'#393446'}}>At 10,000 points, use 100 points for J$1 off eligible online orders or keep saving. Points cannot be withdrawn as cash.</Text>
         <Pressable accessibilityRole="button" accessibilityState={{expanded}} onPress={()=>toggle(v=>!v)} style={{paddingVertical:13}}>
@@ -193,18 +193,17 @@ function PointsCard() {
   return (
     <View style={styles.section}>
       {summary?.store && <StoreWallet store={summary.store} />}
-      <View style={styles.wallet}>
-        <CardArcs />
-        <Text style={styles.walletLabel}>Partner points balance</Text>
-        {summary && <Text style={styles.balance}>{summary.balance} <Text style={styles.balanceUnit}>pts</Text></Text>}
+      <View style={[styles.wallet,{backgroundColor:'#FFF',borderWidth:1,borderColor:'#E5E5E8',borderRadius:22}]}>
+        <Text style={[styles.walletLabel,{color:"#52525B"}]}>Partner points balance</Text>
+        {summary && <Text style={[styles.balance,{color:"#18181B"}]}>{summary.balance} <Text style={styles.balanceUnit}>pts</Text></Text>}
         {summary && offer && <>
           <View accessibilityRole="progressbar" accessibilityLabel="Points toward redemption"
-            accessibilityValue={{ min: 0, max: 100, now: progress }} style={styles.track}>
-            <View style={[styles.progress, { width: `${progress}%` }]} />
+            accessibilityValue={{ min: 0, max: 100, now: progress }} style={[styles.track,{backgroundColor:"#E9E9EC"}]}>
+            <View style={[styles.progress, { backgroundColor:Colors.brand.secondary, width: `${progress}%` }]} />
           </View>
-          <Text style={styles.walletLabel}>{progress} of 100 points</Text>
+          <Text style={[styles.walletLabel,{color:"#52525B"}]}>{progress} of 100 points</Text>
         </>}
-        {!summary && <Text accessibilityLiveRegion="polite" style={styles.walletLabel}>
+        {!summary && <Text accessibilityLiveRegion="polite" style={[styles.walletLabel,{color:"#52525B"}]}>
           {failed ? 'Points activity is temporarily unavailable.' : 'Loading your points…'}
         </Text>}
       </View>
@@ -403,7 +402,7 @@ const styles = StyleSheet.create({
   arcOuter: { position: 'absolute', width: 205, height: 205, borderRadius: 103, borderWidth: 15, borderColor: '#FFFFFF20' },
   arcInner: { position: 'absolute', top: 29, left: 29, width: 147, height: 147, borderRadius: 74, borderWidth: 14, borderColor: '#FFFFFF14' },
   balanceUnit: { fontSize: 24 },
-  tile: { flex: 1, minHeight: 62, justifyContent: 'center', alignItems: 'center', borderRadius: 13, backgroundColor: '#F0EDF0', padding: 4 },
+  tile: { flex: 1, minHeight: 62, justifyContent: 'center', alignItems: 'center', borderRadius: 13, backgroundColor: '#F5F5F6', padding: 4 },
   tileLabel: { color: '#151217', fontSize: 14, fontWeight: '700', textAlign: 'center' },
   disabledLabel: { color: '#625B63' },
   activity: { gap: 4, paddingVertical: 8 },

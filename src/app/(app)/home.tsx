@@ -1530,25 +1530,25 @@ function ChristmasGift(){
  const physical=gift.kind==="physical";
  const close=()=>{show(false);ship(false);edit("")};
  return <>
- <Pressable accessibilityRole="button" style={{backgroundColor:"#491436",marginVertical:14,padding:18,borderRadius:20}} onPress={()=>{show(true);void refresh()}}>
- <Text style={{fontSize:18,color:"#ffe0a1",fontWeight:"800"}}>🎁  {gift.order?"View your gift":"Open Your Gift"}  →</Text>
+ <Pressable accessibilityRole="button" style={{backgroundColor:"#FFF",marginVertical:14,padding:16,borderRadius:20,borderWidth:StyleSheet.hairlineWidth,borderColor:"#E3E3E6",flexDirection:"row",alignItems:"center",gap:14}} onPress={()=>{show(true);void refresh()}}>
+ <View style={{width:44,height:44,borderRadius:14,backgroundColor:"#F7E7EF",alignItems:"center",justifyContent:"center"}}><SymbolView name={{ios:"gift",android:"redeem",web:"redeem"}} size={24} tintColor={Colors.brand.secondary}/></View><View style={{flex:1,gap:3}}><Text style={{fontSize:17,color:"#19191D",fontWeight:"600"}}>Your holiday gift</Text><Text style={{fontSize:14,color:"#66666D"}}>{gift.order?"View details":"Discover your gift"}</Text></View><Text style={{fontSize:24,color:"#77777D"}}>›</Text>
  </Pressable>
  <Modal visible={visible} transparent animationType="fade" onRequestClose={close}>
  <KeyboardAvoidingView behavior={Platform.OS==="ios"?"padding":"height"} style={{flex:1,backgroundColor:"#100519cc",justifyContent:"center",padding:20}}>
- <ScrollView style={{flexGrow:0,backgroundColor:"#35132e",borderRadius:26}} contentContainerStyle={{padding:24,gap:14}} keyboardShouldPersistTaps="handled">
- <Text style={{textAlign:"center",color:"#ffdc98",letterSpacing:2}}>CHRISTMAS AT VoLTE</Text>
- <Text style={{fontSize:68,textAlign:"center"}}>{gift.label?"✨":"🎁"}</Text>
- <Text style={{fontSize:24,color:"white",fontWeight:"800",textAlign:"center"}}>{gift.label?gift.label+" · J$0":"A little something from us"}</Text>
- <Text style={{color:"white",textAlign:"center"}}>{error||({ready:"Thank you for being part of VoLTE Mobile. One gift per eligible customer, while supplies last.",revealed:"Merry Christmas! Claim your complimentary gift.",claimed:"Claim received. Our team will confirm fulfilment.",fulfilled:gift.kind==="points"?"Points added to your account.":"Gift fulfilled.",expired:"Claim period ended.",empty:"All gifts have been reserved."} as Record<string,string>)[gift.state]}</Text>
- {gift.state==="ready"&&<Text style={{color:"#f2dfea"}}>{gift.terms}</Text>}
- {gift.order&&<Text style={{color:"white"}}>Reference · {gift.order.slice(0,8).toUpperCase()}</Text>}
- {gift.state==="revealed"&&gift.deadline&&<Text style={{color:"white"}}>Claim by {new Date(gift.deadline).toLocaleString("en-JM",{timeZone:"America/Jamaica"})} Jamaica time</Text>}
+ <ScrollView style={{flexGrow:0,backgroundColor:"#FFFFFF",borderRadius:26}} contentContainerStyle={{padding:24,gap:14}} keyboardShouldPersistTaps="handled">
+ <Pressable accessibilityRole="button" accessibilityLabel="Close gift" onPress={close} style={{alignSelf:"flex-end",width:44,height:44,borderRadius:22,backgroundColor:"#F1F1F3",alignItems:"center",justifyContent:"center"}}><Text style={{fontSize:24,color:"#202126"}}>×</Text></Pressable>
+ <Text style={{color:"#9E185B",fontWeight:"600"}}>Your holiday gift</Text>
+ <Text style={{fontSize:24,color:"#202126",fontWeight:"700",textAlign:"left"}}>{gift.label?gift.label+" · J$0":"A little something from us"}</Text>
+ <Text style={{color:"#202126",textAlign:"left"}}>{error||({ready:"Thank you for being part of VoLTE Mobile. One gift per eligible customer, while supplies last.",revealed:"Merry Christmas! Claim your complimentary gift.",claimed:"Claim received. Our team will confirm fulfilment.",fulfilled:gift.kind==="points"?"Points added to your account.":"Gift fulfilled.",expired:"Claim period ended.",empty:"All gifts have been reserved."} as Record<string,string>)[gift.state]}</Text>
+ {gift.state==="ready"&&<Text style={{color:"#65656C"}}>{gift.terms}</Text>}
+ {gift.order&&<Text style={{color:"#202126"}}>Reference · {gift.order.slice(0,8).toUpperCase()}</Text>}
+ {gift.state==="revealed"&&gift.deadline&&<Text style={{color:"#202126"}}>Claim by {new Date(gift.deadline).toLocaleString("en-JM",{timeZone:"America/Jamaica"})} Jamaica time</Text>}
  {physical&&gift.state==="revealed"&&<>
- <Text style={{color:"white"}}>{delivery?"Delivery fee quoted separately":"Free in-store collection"}</Text>
- {gift.delivery&&<Pressable onPress={()=>ship(!delivery)}><Text style={{color:"#ffe2a0"}}>{delivery?"Switch to collection":"Request delivery"}</Text></Pressable>}
- {delivery&&<TextInput multiline maxLength={450} placeholder="Street, town and parish" placeholderTextColor="#625767" value={address} onChangeText={edit} style={{backgroundColor:"white",color:"#181524",borderRadius:12,padding:12}}/>}
+ <Text style={{color:"#202126"}}>{delivery?"Delivery fee quoted separately":"Free in-store collection"}</Text>
+ {gift.delivery&&<Pressable onPress={()=>ship(!delivery)}><Text style={{color:"#9E185B"}}>{delivery?"Switch to collection":"Request delivery"}</Text></Pressable>}
+ {delivery&&<TextInput multiline maxLength={450} placeholder="Street, town and parish" placeholderTextColor="#625767" value={address} onChangeText={edit} style={{backgroundColor:"#F2F2F4",color:"#181524",borderRadius:12,padding:12}}/>}
  </>}
- {["ready","revealed"].includes(gift.state)&&<TouchableOpacity disabled={busy||delivery&&address.trim().length<10} onPress={()=>void refresh(gift.state==="ready"?"open":"claim",gift.order,delivery?"delivery":"pickup",address)} style={{backgroundColor:"#ffdf96",padding:15,borderRadius:24}}><Text style={{textAlign:"center",fontWeight:"800",color:"#471031"}}>{busy?"Checking…":gift.state==="ready"?"Unwrap my gift":"Claim my gift"}</Text></TouchableOpacity>}
- <Pressable onPress={close}><Text style={{textAlign:"center",color:"white",padding:10}}>Close</Text></Pressable>
+ {["ready","revealed"].includes(gift.state)&&<TouchableOpacity disabled={busy||delivery&&address.trim().length<10} onPress={()=>void refresh(gift.state==="ready"?"open":"claim",gift.order,delivery?"delivery":"pickup",address)} style={{backgroundColor:"#C01C70",padding:15,borderRadius:24}}><Text style={{textAlign:"center",fontWeight:"800",color:"#FFFFFF"}}>{busy?"Checking…":gift.state==="ready"?"Unwrap my gift":"Claim my gift"}</Text></TouchableOpacity>}
+ <Pressable onPress={close}><Text style={{textAlign:"center",color:"#202126",padding:10}}>Close</Text></Pressable>
  </ScrollView></KeyboardAvoidingView></Modal></>
 }

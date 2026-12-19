@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image } from 'expo-image';
 import * as DocumentPicker from 'expo-document-picker';
 import { router, useFocusEffect } from 'expo-router';
-import { ActivityIndicator, Alert, Linking, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -420,7 +420,7 @@ export default function OffersScreen() {
 
   return (
     <ShellScreen appearance={!invite && !welcome && !loading && !loadError && !offers.length ? 'dark' : 'light'}
-      header={<Text accessibilityRole="header" style={[styles.pageTitle, !invite && !welcome && !loading && !loadError && !offers.length && styles.emptyTitle]}>Your Offers</Text>}>
+      header={<View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:12}}><Text accessibilityRole="header" style={[styles.pageTitle, showEmpty && styles.emptyTitle]}>Your Offers</Text><Pressable accessibilityRole="button" accessibilityLabel="Close offers" onPress={() => router.canGoBack() ? router.back() : router.navigate('/home')} style={{width:44,height:44,borderRadius:22,backgroundColor:showEmpty?'#39343E':'#E8E9EB',alignItems:'center',justifyContent:'center'}}><Text style={{fontSize:24,color:showEmpty?'#FFF':'#29292D'}}>×</Text></Pressable></View>}>
       <View style={styles.content}>
         {invite && !loading && !loadError && <View style={styles.welcomeCard}>
           <Text style={styles.welcomeEyebrow}>DEVICE TRADE-UP</Text>
@@ -433,14 +433,9 @@ export default function OffersScreen() {
         </View>}
         {welcome && waiver?.acceptedAt && (
           <View style={[styles.welcomeCard, styles.acceptedCard]}>
-            <View accessible={false} importantForAccessibility="no-hide-descendants" style={styles.giftStage}>
-              <View style={[styles.giftSpark, styles.giftSparkLeft]} />
-              <View style={[styles.giftSpark, styles.giftSparkRight]} />
-              <View style={styles.giftOpening} />
-              <View style={styles.giftBox}><View style={styles.giftRibbon} /></View>
-              <View style={styles.giftLid}><View style={styles.giftRibbon} /></View>
-            </View>
-            <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={styles.acceptedTitle}>Congratulations!</Text>
+            <Text style={{color:"#9E185B",fontSize:12,fontWeight:"700",letterSpacing:1}}>OFFER ACCEPTED</Text>
+            {!!catalogueProduct?.image && <Image source={{uri:catalogueProduct.image}} style={{height:164,width:'100%'}} contentFit="contain" accessible={false}/>}
+            <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={styles.acceptedTitle}>{waiver.applicationStarted ? 'Application underway' : 'Your offer is saved'}</Text>
             <Text style={styles.acceptedDevice}>{welcome.headline}</Text>
             <Text style={styles.acceptedCopy}>
               {waiver.applicationStarted
@@ -449,6 +444,7 @@ export default function OffersScreen() {
             </Text>
             <Text style={styles.waiverFinePrint}>Subject to approval on a 12-month or longer plan. Deposit and add-ons remain due. Availability must be confirmed before fulfilment.</Text>
             {!!claimError && <Text accessibilityLiveRegion="polite" style={styles.welcomeDetail}>{claimError}</Text>}
+            {waiver.applicationStarted && <Button label="View financing" variant="secondary" onPress={() => router.navigate('/finance')} />}
             {!waiver.applicationStarted && <Button label={claimBusy ? 'Opening application…' : 'Continue to financing'}
               disabled={claimBusy} onPress={() => void startWaiverApplication()} />}
           </View>
@@ -552,10 +548,10 @@ const styles = StyleSheet.create({
   waiverAmount: { color: '#891753', fontSize: 49, lineHeight: 56, fontWeight: '900', letterSpacing: -2 },
   waiverHeadline: { color: '#7A194E', fontSize: 17, fontWeight: '800' },
   waiverFinePrint: { color: '#5F4355', fontSize: 12, lineHeight: 17 },
-  acceptedCard: { backgroundColor: '#FCF5F9', borderColor: '#ECD3E1', padding: Spacing.lg, gap: 12 },
-  acceptedTitle: { color: '#681443', textAlign: 'center', fontSize: 29, fontWeight: '800' },
-  acceptedDevice: { color: '#211921', textAlign: 'center', fontSize: 17, fontWeight: '700' },
-  acceptedCopy: { color: '#423343', textAlign: 'center', fontSize: 15, lineHeight: 22 },
+  acceptedCard: { backgroundColor: "#FFF", borderColor: "#E4E5E7", padding: Spacing.lg, gap: 14 },
+  acceptedTitle: { color:'#18181B', fontSize:26, fontWeight:'700', letterSpacing:-0.6 },
+  acceptedDevice: { color:'#232327', fontSize:18, fontWeight:'600' },
+  acceptedCopy: { color:'#52525B', fontSize:15, lineHeight:22 },
   giftStage: { alignSelf: 'center', width: 176, height: 128 },
   giftBox: { position: 'absolute', top: 70, left: 44, width: 94, height: 53,
     borderBottomLeftRadius: 12, borderBottomRightRadius: 12, backgroundColor: '#B81969', overflow: 'hidden' },
