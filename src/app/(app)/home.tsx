@@ -1516,29 +1516,35 @@ const styles =
 
 type ChristmasState={state:string;order?:string;kind?:string;label?:string;name?:string;terms?:string;delivery?:boolean;deadline?:string};
 function ChristmasGift(){
+ const [campaignLive,setCampaignLive]=useState(false);
  const [visible,show]=useState(false),[gift,setGift]=useState<ChristmasState|null>(null),[busy,wait]=useState(false),[address,edit]=useState(""),[delivery,ship]=useState(false),[error,say]=useState("");
  const refresh=useCallback(async(action="status",order?:string,method="pickup",location="")=>{
    wait(true);say("");
    try{
-    const {data,error}=await getSupabaseClient().rpc("vm_gift",{action,args:{order,method,address:location}});
+    const client=getSupabaseClient();
+    const {data,error}=await client.rpc("vm_gift",{action,args:{order,method,address:location}});
     if(error||!data)throw Error();
+    const live=await client.rpc("vm_gift_live");
+    setCampaignLive(!live.error&&live.data===true);
     setGift(data);
-   }catch{say("Unable to confirm your gift. Please check again.")}
+   }catch{setCampaignLive(false);say("Unable to confirm your gift. Please check again.")}
    finally{wait(false)}
  },[]);
- useFocusEffect(useCallback(()=>{void refresh();return ()=>{show(false);edit("");ship(false)}},[refresh]));
- if(!gift||["closed","ineligible"].includes(gift.state))return null;
+ useFocusEffect(useCallback(()=>{setCampaignLive(false);setGift(null);void refresh();return ()=>{show(false);edit("");ship(false);setCampaignLive(false)}},[refresh]));
+ const outstanding=gift?.state==="claimed"||(gift?.state==="revealed"&&!!gift.deadline&&Date.parse(gift.deadline)>Date.now());
+ if(!gift||["closed","ineligible","expired"].includes(gift.state)||(!campaignLive&&!outstanding))return null;
+ const giftTitle=campaignLive?"Your holiday gift":"Your gift claim";
  const physical=gift.kind==="physical";
  const close=()=>{show(false);ship(false);edit("")};
  return <>
  <Pressable accessibilityRole="button" style={{backgroundColor:"#FFF",marginVertical:14,padding:16,borderRadius:20,borderWidth:StyleSheet.hairlineWidth,borderColor:"#E3E3E6",flexDirection:"row",alignItems:"center",gap:14}} onPress={()=>{show(true);void refresh()}}>
- <View style={{width:44,height:44,borderRadius:14,backgroundColor:"#F7E7EF",alignItems:"center",justifyContent:"center"}}><SymbolView name={{ios:"gift",android:"redeem",web:"redeem"}} size={24} tintColor={Colors.brand.secondary}/></View><View style={{flex:1,gap:3}}><Text style={{fontSize:17,color:"#19191D",fontWeight:"600"}}>Your holiday gift</Text><Text style={{fontSize:14,color:"#66666D"}}>{gift.order?"View details":"Discover your gift"}</Text></View><Text style={{fontSize:24,color:"#77777D"}}>›</Text>
+ <View style={{width:44,height:44,borderRadius:14,backgroundColor:"#F7E7EF",alignItems:"center",justifyContent:"center"}}><SymbolView name={{ios:"gift",android:"redeem",web:"redeem"}} size={24} tintColor={Colors.brand.secondary}/></View><View style={{flex:1,gap:3}}><Text style={{fontSize:17,color:"#19191D",fontWeight:"600"}}>{giftTitle}</Text><Text style={{fontSize:14,color:"#66666D"}}>{gift.order?"View details":"Discover your gift"}</Text></View><Text style={{fontSize:24,color:"#77777D"}}>›</Text>
  </Pressable>
  <Modal visible={visible} transparent animationType="fade" onRequestClose={close}>
  <KeyboardAvoidingView behavior={Platform.OS==="ios"?"padding":"height"} style={{flex:1,backgroundColor:"#100519cc",justifyContent:"center",padding:20}}>
  <ScrollView style={{flexGrow:0,backgroundColor:"#FFFFFF",borderRadius:26}} contentContainerStyle={{padding:24,gap:14}} keyboardShouldPersistTaps="handled">
  <Pressable accessibilityRole="button" accessibilityLabel="Close gift" onPress={close} style={{alignSelf:"flex-end",width:44,height:44,borderRadius:22,backgroundColor:"#F1F1F3",alignItems:"center",justifyContent:"center"}}><Text style={{fontSize:24,color:"#202126"}}>×</Text></Pressable>
- <Text style={{color:"#9E185B",fontWeight:"600"}}>Your holiday gift</Text>
+ <Text style={{color:"#9E185B",fontWeight:"600"}}>{giftTitle}</Text>
  <Text style={{fontSize:24,color:"#202126",fontWeight:"700",textAlign:"left"}}>{gift.label?gift.label+" · J$0":"A little something from us"}</Text>
  <Text style={{color:"#202126",textAlign:"left"}}>{error||({ready:"Thank you for being part of VoLTE Mobile. One gift per eligible customer, while supplies last.",revealed:"Merry Christmas! Claim your complimentary gift.",claimed:"Claim received. Our team will confirm fulfilment.",fulfilled:gift.kind==="points"?"Points added to your account.":"Gift fulfilled.",expired:"Claim period ended.",empty:"All gifts have been reserved."} as Record<string,string>)[gift.state]}</Text>
  {gift.state==="ready"&&<Text style={{color:"#65656C"}}>{gift.terms}</Text>}
