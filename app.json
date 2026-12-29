@@ -2,7 +2,7 @@
   "expo": {
     "name": "VoLTE Mobile",
     "slug": "volte-mobile-customer-app",
-    "version": "1.0.26",
+    "version": "1.0.27",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "voltemobilecustomerapp",
@@ -20,7 +20,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.voltemobile.app",
-      "versionCode": 38
+      "versionCode": 39
     },
     "web": {
       "output": "static",
@@ -60,3 +60,4 @@
     "owner": "voltemobile"
   }
 }
+
