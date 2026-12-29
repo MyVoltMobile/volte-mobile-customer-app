@@ -27,6 +27,7 @@ type Plan = {
   currency: string;
   purchasable: boolean;
   networkInfo?: string;
+  usagePolicy?: { unlimited: boolean; label: string; details: string; reset: string | null; publishable: boolean };
   continuedData?: { available: boolean | null; speedKbps: number | null };
 };
 
@@ -34,6 +35,10 @@ export function EsimPurchase({ initialDestination, onReturn }: {
   initialDestination?: Destination;
   onReturn: () => void;
 }) {
+  const [planType,setPlanType] = useState<'recommended'|'unlimited'>('recommended');
+  const [speed,setSpeed] = useState('');
+  const [nextPage,setNextPage] = useState(1);
+  const [hasMore,setHasMore] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
   const [destinations, setDestinations] = useState<Destination[]>([]);
   const [catalogueAttempt, setCatalogueAttempt] = useState(0);
@@ -67,16 +72,28 @@ export function EsimPurchase({ initialDestination, onReturn }: {
   ).slice(0, 8) : destinations.slice(0, 5);
 
   function clearQuote() {
-    setPlans(null);
+    setPlans(null); setNextPage(1); setHasMore(false);
     setSelectedPlan(null);
     setError('');
   }
 
-  async function findPlans() {
+  async function findPlans(more = false) {
     if (!destination || planning) return;
-    clearQuote();
+    if (!more) clearQuote();
     setPlanning(true);
     try {
+      if (planType === 'unlimited') {
+        const page = more ? nextPage : 1;
+        const params = new URLSearchParams({kind:'unlimited',destination:destination.code,days:String(days),speed,page:String(page)});
+        const response = await fetch(catalogue + '/esim-packages?' + params);
+        const result = await response.json();
+        if (!response.ok || !result.ok || !Array.isArray(result.plans)) throw new Error();
+        const matches: Plan[] = result.plans.filter((p: Plan) => p.usagePolicy?.publishable && p.price > 0).map((p: Plan) => ({...p,purchasable:true}));
+        setPlans(previous => more ? [...new Map([...(previous || []),...matches].map(p => [p.id,p])).values()] : matches);
+        setNextPage(page+1);
+        setHasMore(Boolean(result.pagination && page*result.pagination.pageSize < result.pagination.total));
+        return;
+      }
       const params = new URLSearchParams({
         country: destination.code, tripDays: String(days), dailyUsageGb: daily.toFixed(2),
       });
@@ -103,9 +120,9 @@ export function EsimPurchase({ initialDestination, onReturn }: {
     setOpening(true);
     setError('');
     const selection = destination && selectedPlan ? new URLSearchParams({
-      country: destination.code, tripDays: String(days), dailyUsageGb: daily.toFixed(2), plan: selectedPlan,
+      country: destination.code, tripDays: String(days), dailyUsageGb: daily.toFixed(2), plan: selectedPlan, ...(planType==='unlimited'?{kind:'unlimited'}:{}),
     }) : null;
-    const path = destination ? '?destination=' + encodeURIComponent(destination.code) + '#esim-plans' : '';
+    const path = '?' + new URLSearchParams({...(destination?{destination:destination.code}:{}),...(planType==='unlimited'?{kind:'unlimited',days:String(days),speed}:{})}) + '#esim-plans';
     try {
       await WebBrowser.openBrowserAsync(selection ? storefront + '/esim/selected?' + selection : storefront + '/esim' + path);
       onReturn();
@@ -120,6 +137,13 @@ export function EsimPurchase({ initialDestination, onReturn }: {
     <Card>
       <View style={styles.content}>
         <Text accessibilityRole="header" style={styles.heading}>Plan your trip</Text>
+        <View style={styles.choices}>
+          {(['recommended','unlimited'] as const).map(type=><Pressable key={type} accessibilityRole="button" accessibilityState={{selected:planType===type}} disabled={planning}
+            onPress={()=>{setPlanType(type);clearQuote();}} style={[styles.choice,planType===type && styles.selected]}>
+            <Text style={styles.label}>{type==='recommended'?'Trip planner':'Unlimited data'}</Text>
+          </Pressable>)}
+        </View>
+        {planType==='unlimited' && <Text style={styles.caption}>ⓘ Continued data is not necessarily unlimited high-speed data. Review each plan’s fair usage.</Text>}
         <Text style={styles.label}>Destination</Text>
         <TextInput style={styles.input} accessibilityLabel="Search destinations"
           placeholder="Search by country" placeholderTextColor={Colors.text.secondary}
@@ -151,7 +175,8 @@ export function EsimPurchase({ initialDestination, onReturn }: {
             </Pressable>
           </View>
         </View>
-        {activities.map((activity, index) => (
+        {planType==='unlimited' && <View style={styles.choices}>{[{v:'',label:'All'},{v:'standard',label:'Standard'},{v:'5',label:'5 Mbps'},{v:'10',label:'10 Mbps'}].map(item=><Pressable key={item.v} accessibilityRole="button" accessibilityState={{selected:speed===item.v}} disabled={planning} style={[styles.choice,speed===item.v&&styles.selected]} onPress={()=>{setSpeed(item.v);clearQuote();}}><Text style={styles.label}>{item.label}</Text></Pressable>)}</View>}
+        {planType==='recommended' && activities.map((activity, index) => (
           <View key={activity.label} style={styles.activity}>
             <Text style={styles.label}>{activity.label}</Text>
             <View style={styles.choices}>
@@ -170,15 +195,15 @@ export function EsimPurchase({ initialDestination, onReturn }: {
             </View>
           </View>
         ))}
-        <View style={styles.estimate}>
+        {planType==='recommended' && <View style={styles.estimate}>
           <Text style={styles.caption}>Estimated trip data · includes 20% buffer</Text>
           <Text style={styles.heading}>{(daily * days * 1.2).toFixed(1)} GB</Text>
-        </View>
-        <Button label={planning ? 'Finding plans…' : 'Find matching plans'} disabled={planning || !destination}
+        </View>}
+        <Button label={planning ? 'Finding plans…' : planType==='unlimited'?'Find unlimited plans':'Find matching plans'} disabled={planning || !destination}
           onPress={() => void findPlans()} />
         {plans?.map(plan => {
           const selected = selectedPlan === plan.id;
-          const allowance = plan.dataAllowance
+          const allowance = plan.usagePolicy?.unlimited ? plan.usagePolicy.label : plan.dataAllowance
             .replace(/^Total\s*(\d+(?:\.\d+)?)\s*GB$/i, '$1 GB total')
             .replace(/^Daily\s*(\d+(?:\.\d+)?)\s*GB$/i, '$1 GB per day')
             .replace(/^unlimited$/i, 'Unlimited data');
@@ -192,7 +217,11 @@ export function EsimPurchase({ initialDestination, onReturn }: {
                 <Text style={styles.caption}>{selected ? 'Selected' : 'Select'}</Text>
               </View>
               <Text style={styles.caption}>{plan.validityDays} days{networks ? ' · ' + networks : ''}</Text>
-              {plan.continuedData?.available && plan.continuedData.speedKbps ?
+              {plan.usagePolicy?.unlimited && <>
+                <Text style={styles.caption}>{plan.usagePolicy.details}</Text>
+                {plan.usagePolicy.reset ? <Text style={styles.caption}>Usage reset: {plan.usagePolicy.reset}</Text> : null}
+              </>}
+              {!plan.usagePolicy?.unlimited && plan.continuedData?.available && plan.continuedData.speedKbps ?
                 <Text style={styles.caption}>After high-speed data: up to {plan.continuedData.speedKbps} kbps</Text> : null}
               <Text style={styles.label}>{new Intl.NumberFormat('en-JM', {
                 style: 'currency', currency: plan.currency, currencyDisplay: 'code',
@@ -200,6 +229,7 @@ export function EsimPurchase({ initialDestination, onReturn }: {
             </Pressable>
           );
         })}
+        {hasMore && <Button label={planning ? "Loading…" : "Load more unlimited plans"} disabled={planning} variant="secondary" onPress={()=>void findPlans(true)}/>}
         {selectedPlan ? <Text style={styles.caption}>Review your selected plan on the storefront before checkout.</Text> : null}
         {plans?.length === 0 ? <Text style={styles.caption}>No purchasable recommendations for this trip.</Text> : null}
         {selectedPlan && <CheckoutPaymentMethods />}
@@ -227,3 +257,4 @@ const styles = StyleSheet.create({
   estimate: { borderRadius: 14, backgroundColor: '#fbf0f6', padding: 14, gap: 4 },
   plan: { borderRadius: 14, borderWidth: 1, borderColor: '#dedce5', padding: 14, gap: 6 },
 });
+
