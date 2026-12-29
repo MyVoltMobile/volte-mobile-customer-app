@@ -39,6 +39,7 @@ export function EsimPurchase({ initialDestination, onReturn }: {
   const [speed,setSpeed] = useState('');
   const [nextPage,setNextPage] = useState(1);
   const [hasMore,setHasMore] = useState(false);
+  const [showFairUsageHelp,setShowFairUsageHelp] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
   const [destinations, setDestinations] = useState<Destination[]>([]);
   const [catalogueAttempt, setCatalogueAttempt] = useState(0);
@@ -143,7 +144,12 @@ export function EsimPurchase({ initialDestination, onReturn }: {
             <Text style={styles.label}>{type==='recommended'?'Trip planner':'Unlimited data'}</Text>
           </Pressable>)}
         </View>
-        {planType==='unlimited' && <Text style={styles.caption}>ⓘ Continued data is not necessarily unlimited high-speed data. Review each plan’s fair usage.</Text>}
+        {planType==='unlimited' && <View>
+          <Pressable accessibilityRole="button" accessibilityLabel="Information about unlimited data and fair usage" accessibilityState={{expanded:showFairUsageHelp}} onPress={()=>setShowFairUsageHelp(v=>!v)} style={styles.option}>
+            <Text style={styles.label}>ⓘ About unlimited data</Text>
+          </Pressable>
+          {showFairUsageHelp && <Text style={styles.caption}>Continued data is not necessarily unlimited high-speed data. Some plans provide 1 GB of high-speed data per day and then a reduced speed. Review each plan’s fair usage and reset time.</Text>}
+        </View>}
         <Text style={styles.label}>Destination</Text>
         <TextInput style={styles.input} accessibilityLabel="Search destinations"
           placeholder="Search by country" placeholderTextColor={Colors.text.secondary}
