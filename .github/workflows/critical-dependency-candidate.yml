@@ -1,0 +1,33 @@
+name: Critical dependency remediation candidate
+on:
+  push:
+    branches: [audit/dependencies-dec30]
+    paths: ['.github/workflows/critical-dependency-candidate.yml']
+permissions:
+  contents: write
+jobs:
+  candidate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - name: Resolve only selected dependency upgrades
+        run: |
+          npm update cross-spawn shell-quote --package-lock-only --ignore-scripts
+          git diff --stat -- package.json package-lock.json
+          npm audit --json > /tmp/after.json || true
+          node --input-type=commonjs -e 'const r=require("/tmp/after.json"); console.log("AFTER_AUDIT "+JSON.stringify({counts:r.metadata?.vulnerabilities,advisories:Object.values(r.vulnerabilities||{}).map(v=>({name:v.name,severity:v.severity,fixAvailable:v.fixAvailable}))})); if(!r.metadata||r.metadata.vulnerabilities.critical>0) process.exit(1)'
+      - name: Install from candidate lockfile and run offline regressions
+        run: |
+          npm ci --ignore-scripts
+          npx --no-install tsc --noEmit
+          node --test tests/ask-volt.test.mjs
+      - name: Commit tested lockfile only to isolated audit branch
+        run: |
+          test "$GITHUB_REF_NAME" = 'audit/dependencies-dec30'
+          git add package.json package-lock.json
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Resolve critical dependency advisories in isolated audit branch'
+          git push origin HEAD:refs/heads/audit/dependencies-dec30
