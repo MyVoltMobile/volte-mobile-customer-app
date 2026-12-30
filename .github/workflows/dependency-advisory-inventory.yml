@@ -1,0 +1,30 @@
+name: Dependency advisory inventory
+on:
+  push:
+    branches: [audit/dependencies-dec30]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - name: Inventory all npm advisories and production-only advisories
+        shell: bash
+        run: |
+          npm audit --json > /tmp/volte-audit-all.json || true
+          npm audit --omit=dev --json > /tmp/volte-audit-runtime.json || true
+          node --input-type=commonjs <<'NODE'
+          const fs = require('node:fs');
+          for (const scope of ['all','runtime']) {
+            const r=JSON.parse(fs.readFileSync('/tmp/volte-audit-'+scope+'.json','utf8'));
+            if (r.error || !r.metadata || !r.vulnerabilities) throw new Error(JSON.stringify(r.error || r));
+            console.log('AUDIT_'+scope.toUpperCase()+' '+JSON.stringify({counts:r.metadata.vulnerabilities,dependencies:r.metadata.dependencies,advisories:Object.values(r.vulnerabilities).map(v=>({name:v.name,severity:v.severity,isDirect:v.isDirect,range:v.range,nodes:v.nodes,fixAvailable:v.fixAvailable,via:v.via.map(x=>typeof x==='string'?x:{source:x.source,name:x.name,title:x.title,url:x.url,severity:x.severity,range:x.range})}))}));
+          }
+          NODE
