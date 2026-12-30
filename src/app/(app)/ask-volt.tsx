@@ -147,7 +147,7 @@ export default function AskVoltScreen() {
         </View>
       ) : (
         <KeyboardAvoidingView style={styles.body} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-          <ScrollView ref={scroll} style={styles.body} contentContainerStyle={styles.conversation} keyboardShouldPersistTaps="handled" onContentSizeChange={() => scroll.current?.scrollToEnd({animated: false})}>
+          <ScrollView ref={scroll} style={styles.body} contentContainerStyle={styles.conversation} keyboardShouldPersistTaps="handled" onContentSizeChange={() => { if (messages.length || loading || notice) scroll.current?.scrollToEnd({animated: false}); }}>
             {!messages.length && !loading ? (
               <View style={styles.welcome}>
                 <View style={styles.logoLarge}>
