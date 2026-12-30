@@ -173,7 +173,7 @@ function FixedHeader({
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Search VoLTE Mobile"
+          accessibilityLabel="Ask Volt AI assistant"
           onPress={
             onSearch
           }
@@ -181,13 +181,14 @@ function FixedHeader({
           style={({
             pressed,
           }) => [
-            styles.headerAction,
+            styles.askVoltAction,
             pressed &&
               styles.pressed,
           ]}
         >
-          <SymbolView name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }}
-            size={21} tintColor="#E4E4E7" />
+          <SymbolView name={{ ios: 'sparkle', android: 'auto_awesome', web: 'auto_awesome' }}
+            size={18} tintColor="#FFD4E9" />
+          <Text style={styles.askVoltLabel}>Ask Volt</Text>
         </Pressable>
         </View>
       </View>
@@ -977,7 +978,7 @@ export default function HomeScreen() {
         onNotifications={() => router.navigate('/notifications')}
         onSearch={() =>
           router.navigate(
-            '/search',
+            '/ask-volt',
           )
         }
       />
@@ -1074,6 +1075,9 @@ const styles =
       alignItems: 'center',
       justifyContent: 'center',
     },
+
+    askVoltAction: { minHeight: 44, borderRadius: 22, paddingHorizontal: 13, flexDirection: 'row', gap: 7, alignItems: 'center', justifyContent: 'center', backgroundColor: '#382233', borderWidth: StyleSheet.hairlineWidth, borderColor: '#63374F' },
+    askVoltLabel: { color: '#FFFFFF', fontSize: 13, fontWeight: '600' },
 
     greeting: {
       paddingHorizontal: 20,
@@ -1559,3 +1563,4 @@ function ChristmasGift(){
  <Pressable onPress={close}><Text style={{textAlign:"center",color:"#202126",padding:10}}>Close</Text></Pressable>
  </ScrollView></KeyboardAvoidingView></Modal></>
 }
+

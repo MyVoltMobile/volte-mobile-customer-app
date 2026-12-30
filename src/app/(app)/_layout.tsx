@@ -233,6 +233,8 @@ export default function CustomerAppLayout() {
         }}
       />
 
+      <Tabs.Screen name="ask-volt" options={{ href: null, tabBarStyle: { display: 'none' } }} />
+
       <Tabs.Screen
         name="search"
         options={{
@@ -280,3 +282,4 @@ export default function CustomerAppLayout() {
     </BiometricGate>
   );
 }
+

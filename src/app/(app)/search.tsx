@@ -31,6 +31,7 @@ const SHOP_URL =
   'https://voltemobile.com/shop';
 
 type DestinationKey =
+  | 'ask-volt'
   | 'devices'
   | 'esim'
   | 'iptv'
@@ -43,6 +44,7 @@ type DestinationKey =
   | 'shop';
 
 const destinations = [
+  ['ask-volt', 'HELP', 'Ask Volt', 'Ask questions about our products and services using live information.', 'ai chat assistant questions'],
   ['devices', 'SERVICES', 'My Devices', 'Phones and devices linked to your account.', 'phone device imei handset'],
   ['esim', 'SERVICES', 'My eSIM', 'Your eSIM plans and installation information.', 'esim sim mobile data'],
   ['iptv', 'SERVICES', 'My IPTV', 'Your entertainment package and service access.', 'iptv tv entertainment'],
@@ -99,6 +101,7 @@ export default function SearchScreen() {
     }
 
     const routes = {
+      'ask-volt': '/ask-volt',
       devices: '/devices',
       esim: '/esim',
       iptv: '/iptv',
@@ -397,3 +400,4 @@ const styles =
         '700',
     },
   });
+
