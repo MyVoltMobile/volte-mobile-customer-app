@@ -16,6 +16,14 @@
       "android": {
         "buildType": "app-bundle"
       }
+    },
+    "ask-volt-internal": {
+      "developmentClient": false,
+      "distribution": "internal",
+      "environment": "production",
+      "android": {
+        "buildType": "apk"
+      }
     }
   },
   "cli": {

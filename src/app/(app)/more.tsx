@@ -425,6 +425,7 @@ export default function MoreScreen() {
         <Card>
           <Text accessibilityRole="header" style={styles.groupTitle}>Help and information</Text>
           <View style={styles.menu}>
+            <MenuRow title="Ask Volt" description="Ask our AI assistant about products and services." onPress={() => router.navigate('/ask-volt')} />
             <MenuRow
               title="Destination Guide"
               description="Explore places in your eSIM destinations."
@@ -1125,3 +1126,4 @@ const styles =
           .bodySmall,
     },
   });
+
