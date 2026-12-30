@@ -1,0 +1,29 @@
+name: Android security candidate bundle
+on:
+  push:
+    branches: [security/android-critical-dependencies-dec30]
+permissions:
+  contents: read
+jobs:
+  android-offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CI: "true"
+      EXPO_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: offline-test-placeholder
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: |
+          npm audit --json > /tmp/audit.json || true
+          node -e 'const r=require("/tmp/audit.json"); if(!r.metadata||r.metadata.vulnerabilities.critical>0) process.exit(1); console.log(r.metadata.vulnerabilities)'
+      - run: npx --no-install tsc --noEmit
+      - run: node --test tests/ask-volt.test.mjs
+      - run: npx --no-install expo export --platform android --output-dir /tmp/volte-android-export
